@@ -1,0 +1,149 @@
+formatVersion: 1
+id: glasshouse
+version: 1
+title: The Glasshouse
+subtitle: A tiny story. The very same engine.
+description: Some doors need a gentler kind of key.
+intro: A sleepy glasshouse, one thirsty moonflower, and a gate that only opens for things in bloom.
+  This two-interaction example is a complete, editable game package.
+start: garden
+resolution: [ 320, 200 ]
+player:
+  name: Gardener
+  sprite: art/gardener.svg
+  frameWidth: 20
+  frameHeight: 36
+  speed: 105
+state:
+  bloomed:
+    initial: false
+    values: [ false, true ]
+inventory: [ rain ]
+items:
+  rain:
+    name: Bottled rain
+    icon: art/rain.svg
+    description: rain
+fallbacks:
+  interact: nothing
+  talk: quiet
+  use: wrong
+objectives:
+  - id: bloom
+    title: Help the moonflower bloom
+    when:
+      - kind: state
+        key: bloomed
+        equals: true
+text:
+  enter: Evening pools between the glass panes. The little flower is waiting for rain.
+  rain: A small bottle of yesterday's weather.
+  flower: A moonflower, tightly closed. A little water might persuade it.
+  gate: The gate is woven from living branches. It will open when the moonflower blooms.
+  thirsty: The flower is thirsty. Select Bottled rain in your inventory, then click the moonflower.
+  bloom: You pour out the rain. Silver petals unfold, and the branches around the gate begin to loosen.
+  closed: The gate is still asleep. Tend the moonflower first.
+  nothing: There is no need to hurry the evening.
+  quiet: The leaves rustle companionably.
+  wrong: That is not where this little cloud belongs.
+  end: The gate opens onto a path silvered with moonlight. You leave the glasshouse a little more
+    alive than you found it.
+scenes:
+  garden:
+    name: The Glasshouse
+    subtitle: AN INDEPENDENT EXAMPLE / TWO INTERACTIONS
+    description: enter
+    background: art/garden.svg
+    foreground: art/garden-front.svg
+    spawn: { x: 87, y: 176 }
+    walkable:
+      - { x: 12, y: 156 }
+      - { x: 308, y: 156 }
+      - { x: 308, y: 190 }
+      - { x: 12, y: 190 }
+    depth:
+      farY: 150
+      nearY: 195
+      farScale: 0.8
+      nearScale: 1.08
+    objects:
+      flower:
+        name: Moonflower
+        bounds: [ 140, 108, 37, 47 ]
+        approach: { x: 151, y: 167 }
+        look: flower
+      bloom:
+        name: Silver petals
+        bounds: [ 146, 105, 21, 19 ]
+        approach: { x: 151, y: 167 }
+        look: bloom
+        visibleWhen:
+          - kind: state
+            key: bloomed
+            equals: true
+        sprite:
+          src: art/bloom.svg
+          x: 146
+          y: 105
+          width: 21
+          height: 19
+      gate:
+        name: Garden gate
+        kind: exit
+        bounds: [ 246, 69, 49, 88 ]
+        approach: { x: 268, y: 168 }
+        look: gate
+    rules:
+      - id: flower-hint
+        on:
+          verb: interact
+          target: flower
+        when:
+          - kind: state
+            key: bloomed
+            equals: false
+        then:
+          - kind: say
+            text: thirsty
+      - id: water-flower
+        on:
+          verb: use
+          target: flower
+          item: rain
+        when:
+          - kind: state
+            key: bloomed
+            equals: false
+        then:
+          - kind: remove
+            item: rain
+          - kind: set
+            key: bloomed
+            value: true
+          - kind: say
+            text: bloom
+          - kind: sound
+            cue: success
+      - id: gate-closed
+        on:
+          verb: interact
+          target: gate
+        when:
+          - kind: state
+            key: bloomed
+            equals: false
+        then:
+          - kind: say
+            text: closed
+      - id: leave-garden
+        on:
+          verb: interact
+          target: gate
+        when:
+          - kind: state
+            key: bloomed
+            equals: true
+        then:
+          - kind: end
+            text: end
+dialogues: {}

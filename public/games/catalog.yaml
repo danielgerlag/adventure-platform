@@ -1,0 +1,8 @@
+- id: last-shift
+  title: Last Shift
+  path: games/last-shift/game.yaml
+  label: Featured adventure
+- id: glasshouse
+  title: The Glasshouse
+  path: games/glasshouse/game.yaml
+  label: Minimal example

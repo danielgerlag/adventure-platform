@@ -1,0 +1,85 @@
+# Wayfarer
+
+A browser-native, data-driven adventure toolkit inspired by Sierra's SCI-era games. Includes **Last Shift**, an original four-room sci-fi adventure, and **The Glasshouse**, a separate one-room authoring example.
+
+The TypeScript engine has no knowledge of either game's characters, items, puzzles, or artwork. Each game is a validated YAML package.
+
+## Run locally
+
+Requires Node.js 22.12 or later.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite, normally `http://localhost:5173`. The **Documentation** link opens the bundled authoring guide. The game picker switches between the demo and the independent example.
+
+## Classic controls
+
+Move the pointer to the scene's top edge to reveal the icon bar, or select **Actions**. Right-click cycles action cursors; left-click performs the selected action. The game starts in **Walk** mode.
+
+Use W for Walk, L for Look, E for Interact, and T for Talk. Last Shift also enables S for Smell and A for Taste. F2 opens and focuses the icon bar. I opens Inventory, where the eye examines an item and the hand selects it as your cursor. Escape closes a window or returns to Walk. H reveals hotspots; M toggles sound.
+
+The bar includes inventory, a selected-item tile, and game controls. Touch screens have the same actions through **Actions** and **Inventory** buttons.
+
+## Cutscenes
+
+Games can define named YAML sequences with scene shots, timed captions, player movement, poses, sound, waits, and fades. Rules and dialogue choices start them with `{ kind: cutscene, cutscene: sequence-id }`.
+
+Select **Skip cutscene** or press Escape to skip without changing the puzzle outcome. Last Shift includes station-restart and departure sequences. See the [cutscene reference](docs/cutscenes.md) for definitions, validation, and save behavior.
+
+## Create a game
+
+```sh
+npm run create-game -- my-adventure "My Adventure"
+```
+
+Open `http://localhost:5173/?game=my-adventure`. Edit `public/games/my-adventure/game.yaml`, then refresh the page. The scaffold copies the playable Glasshouse example and registers it in `public/games/catalog.yaml`. It does not change engine code.
+
+All authored scenes, rules, dialogue, text, and cutscenes use YAML 1.2. Comments and multiline text are supported. Definitions still pass the same strict schema and reference checks before play. Save exports remain JSON, so existing saves stay compatible.
+
+Start with the [first-adventure tutorial](docs/quickstart.md). See the [scene reference](docs/scenes.md), [rule reference](docs/rules.md), [examples](docs/examples.md), and [demo walkthrough](docs/walkthrough.md).
+
+## Verify
+
+```sh
+npx playwright install chromium
+npm run check
+```
+
+`check` runs the TypeScript check, production build, unit tests, and Playwright browser tests against the production build. The browser suite plays both games, exercises dialogue and save portability, rejects corrupt saves, checks keyboard and mobile interaction, and checks static subpath deployment.
+
+Individual commands:
+
+```sh
+npm test
+npm run build
+npm run test:e2e
+npm run build:art
+```
+
+`build:art` regenerates the original SVG artwork deterministically, including shaded planetary terrain and clouds, worn metal panels, floor reflections, greenhouse foliage, and 20×36-pixel character frames. The generated files are included, so this command is not needed to play.
+
+## Project layout
+
+| Path | Responsibility |
+|---|---|
+| `src/engine/` | Definition schema, reference validation, rules, world state, navigation, saves |
+| `src/player/` | Canvas presentation, sprite movement, original synthesized audio |
+| `src/main.ts` | Input, accessible scene controls, inventory, save UI, inspector |
+| `public/games/` | Game catalog and independent declarative game packages |
+| `public/art/` | Original generated scene, character, and inventory artwork |
+| `scripts/` | Game scaffold and reproducible artwork generator |
+| `docs/` | Documentation, also bundled into `docs.html` |
+| `tests/` | Engine, content, scaffold, and real-browser tests |
+
+## Scope
+
+This is a working first platform slice, not an SCI compatibility layer or a completed commercial-scale authoring suite. It includes polygon navigation, depth scaling, foreground occlusion, five-frame player sprites, conditional objects and lights, inventory, state-dependent rules, dialogue choices, skippable cutscenes, sound, saves, and an interaction inspector.
+
+The initial renderer uses square-pixel scaling of a 320×200 demo canvas. It does not emulate CRT aspect correction. There is no visual editor, parser, arbitrary script execution, voice-track system, service worker, or parallel cinematic scheduler. See [architecture and limits](docs/architecture.md).
+
+Fonts are bundled. Games make no third-party runtime requests and require no backend. Publish `dist/` on a static host; see the [publishing guide](docs/publishing.md).
+
+All demo art, characters, writing, and synthesized sound are original. No Sierra assets are included. The art is a stylized prototype, not a claim of hand-painted SQ4 production parity. The build includes runtime-library and font licenses in `dist/licenses/`.

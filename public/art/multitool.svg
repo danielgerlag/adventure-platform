@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" shape-rendering="crispEdges"><defs>
+  <linearGradient id="space" x2=".8" y2="1"><stop stop-color="#10162e"/><stop offset="1" stop-color="#283e59"/></linearGradient>
+  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#333b50"/><stop offset="1" stop-color="#172534"/></linearGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#344252"/><stop offset="1" stop-color="#131d2b"/></linearGradient>
+  <linearGradient id="hull" x2=".4" y2="1"><stop stop-color="#e1c9a4"/><stop offset=".38" stop-color="#a6a797"/><stop offset=".72" stop-color="#70878a"/><stop offset="1" stop-color="#354d61"/></linearGradient>
+  <linearGradient id="glass-shine" x2=".8" y2="1"><stop stop-color="#b9e1c9" stop-opacity=".3"/><stop offset=".4" stop-color="#86c6c5" stop-opacity=".03"/><stop offset="1" stop-color="#11263a" stop-opacity=".2"/></linearGradient>
+  <radialGradient id="warm-light"><stop stop-color="#edbe7b" stop-opacity=".25"/><stop offset="1" stop-color="#edbe7b" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cool-light"><stop stop-color="#91ded5" stop-opacity=".2"/><stop offset="1" stop-color="#91ded5" stop-opacity="0"/></radialGradient>
+  <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#b9d8db" opacity=".035"/><rect x="2" y="2" width="1" height="1" fill="#040b19" opacity=".095"/></pattern>
+  <pattern id="grate" width="5" height="3" patternUnits="userSpaceOnUse"><rect width="5" height="3" fill="#172532"/><rect x="1" y="1" width="3" height="1" fill="#415360"/></pattern>
+  <pattern id="glass" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30L30 0" stroke="#8ccbc2" opacity=".05" stroke-width="8"/></pattern>
+</defs><g stroke="#233d47" stroke-width="1" stroke-linejoin="miter"><polygon points="6,2 11,2 11,8 9,11 16,19 12,23 5,14 2,10 2,5 5,2 5,7 8,8 8,4" fill="#a1b9b9"/><polygon points="8,13 11,12 17,19 13,23" fill="#b37553"/></g><path d="M3 6L3 9" stroke="#e0e6cd" stroke-width="1" fill="none"/><path d="M3 10L8 13" stroke="#d1dcca" stroke-width="1" fill="none"/><path d="M10 3L10 7" stroke="#5b7981" stroke-width="1" fill="none"/><path d="M9 14L14 20" stroke="#e0aa72" stroke-width="1" fill="none"/><path d="M12 14L15 18" stroke="#8d5a48" stroke-width="1" fill="none"/><rect x="12" y="19" width="2" height="2" fill="#283e48" opacity="1"/><rect x="12" y="19" width="1" height="1" fill="#ead0a0" opacity="1"/></svg>

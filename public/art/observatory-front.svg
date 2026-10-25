@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" shape-rendering="crispEdges"><defs>
+  <linearGradient id="space" x2=".8" y2="1"><stop stop-color="#10162e"/><stop offset="1" stop-color="#283e59"/></linearGradient>
+  <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#333b50"/><stop offset="1" stop-color="#172534"/></linearGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#344252"/><stop offset="1" stop-color="#131d2b"/></linearGradient>
+  <linearGradient id="hull" x2=".4" y2="1"><stop stop-color="#e1c9a4"/><stop offset=".38" stop-color="#a6a797"/><stop offset=".72" stop-color="#70878a"/><stop offset="1" stop-color="#354d61"/></linearGradient>
+  <linearGradient id="glass-shine" x2=".8" y2="1"><stop stop-color="#b9e1c9" stop-opacity=".3"/><stop offset=".4" stop-color="#86c6c5" stop-opacity=".03"/><stop offset="1" stop-color="#11263a" stop-opacity=".2"/></linearGradient>
+  <radialGradient id="warm-light"><stop stop-color="#edbe7b" stop-opacity=".25"/><stop offset="1" stop-color="#edbe7b" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cool-light"><stop stop-color="#91ded5" stop-opacity=".2"/><stop offset="1" stop-color="#91ded5" stop-opacity="0"/></radialGradient>
+  <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#b9d8db" opacity=".035"/><rect x="2" y="2" width="1" height="1" fill="#040b19" opacity=".095"/></pattern>
+  <pattern id="grate" width="5" height="3" patternUnits="userSpaceOnUse"><rect width="5" height="3" fill="#172532"/><rect x="1" y="1" width="3" height="1" fill="#415360"/></pattern>
+  <pattern id="glass" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30L30 0" stroke="#8ccbc2" opacity=".05" stroke-width="8"/></pattern>
+</defs><rect x="0" y="194" width="320" height="6" fill="#0a1928" opacity="1"/><path d="M0 194L320 194" stroke="#526a73" stroke-width="1" fill="none"/><rect x="279" y="177" width="5" height="23" fill="#263f4d" opacity="1"/><rect x="300" y="177" width="5" height="23" fill="#263f4d" opacity="1"/><rect x="276" y="176" width="33" height="3" fill="#687e80" opacity="1"/></svg>

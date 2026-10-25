@@ -1,0 +1,881 @@
+formatVersion: 1
+id: last-shift
+version: 1
+title: Last Shift
+subtitle: A small adventure at the end of the galaxy.
+description: The station is closing. Your shift isn't.
+intro: 03:47, station time. Everyone has gone home. The lights are failing, your shuttle won't
+  start, and the only remaining employee insists on following procedure. Find a way off Meridian
+  Station. Preferably before overtime.
+start: dock
+resolution: [ 320, 200 ]
+extraVerbs: [ smell, taste ]
+player:
+  name: Mara
+  sprite: art/mara.svg
+  frameWidth: 20
+  frameHeight: 36
+  speed: 105
+cutscenes:
+  power-restored:
+    title: A station wakes up
+    steps:
+      - kind: shot
+        scene: maintenance
+        player: { x: 250, y: 169 }
+      - kind: animate
+        duration: 300
+      - kind: sound
+        cue: success
+      - kind: caption
+        text: cinematic.power
+        duration: 1200
+      - kind: walk
+        to: { x: 226, y: 178 }
+      - kind: fade
+        to: 1
+        duration: 200
+      - kind: shot
+        scene: concourse
+        player: { x: 44, y: 177 }
+      - kind: fade
+        to: 0
+        duration: 200
+      - kind: caption
+        text: cinematic.announcement
+        speaker: Station PA
+        duration: 1800
+      - kind: wait
+        duration: 150
+      - kind: fade
+        to: 1
+        duration: 200
+  departure:
+    title: Last departure
+    steps:
+      - kind: shot
+        scene: dock
+        player: { x: 160, y: 165 }
+      - kind: caption
+        text: cinematic.clearance
+        speaker: PIP-9 / Radio
+        duration: 1800
+      - kind: walk
+        to: { x: 160, y: 156 }
+      - kind: animate
+        duration: 350
+      - kind: fade
+        to: 1
+        duration: 300
+      - kind: shot
+        scene: observatory
+        player: { x: 126, y: 160 }
+      - kind: fade
+        to: 0
+        duration: 300
+      - kind: caption
+        text: cinematic.home
+        speaker: Mara
+        duration: 1800
+      - kind: wait
+        duration: 250
+      - kind: fade
+        to: 1
+        duration: 400
+state:
+  toolTaken:
+    initial: false
+    values: [ false, true ]
+  fuseTaken:
+    initial: false
+    values: [ false, true ]
+  power:
+    initial: false
+    values: [ false, true ]
+  teaTaken:
+    initial: false
+    values: [ false, true ]
+  clearance:
+    initial: false
+    values: [ false, true ]
+  course:
+    initial: false
+    values: [ false, true ]
+inventory: []
+items:
+  multitool:
+    name: Multitool
+    icon: art/multitool.svg
+    description: item.multitool
+  fuse:
+    name: Ceramic fuse
+    icon: art/fuse.svg
+    description: item.fuse
+  tea:
+    name: Hot tea
+    icon: art/tea.svg
+    description: item.tea
+  pass:
+    name: Departure pass
+    icon: art/pass.svg
+    description: item.pass
+fallbacks:
+  interact: fallback.interact
+  talk: fallback.talk
+  use: fallback.use
+  smell: fallback.smell
+  taste: fallback.taste
+objectives:
+  - id: power
+    title: Restore station power
+    when:
+      - kind: state
+        key: power
+        equals: true
+  - id: clearance
+    title: Get departure clearance
+    when:
+      - kind: state
+        key: clearance
+        equals: true
+  - id: course
+    title: Plot a course home
+    when:
+      - kind: state
+        key: course
+        equals: true
+text:
+  cinematic.power: A relay catches. Then another. Somewhere beyond the wall, the station remembers how to breathe.
+  cinematic.announcement: Power restored. We apologize for the interruption to your regularly scheduled inconvenience.
+  cinematic.clearance: Departure approved. Your overtime request, however, remains a work of fiction.
+  cinematic.home: One last look at Meridian. Then home. The plant has waited long enough.
+  fallback.interact: A promising idea, in the broad philosophical sense. Nothing happens.
+  fallback.talk: It maintains a professional silence.
+  fallback.use: Those two things have agreed to remain unrelated.
+  fallback.smell: Recycled air, warm metal, and the faint aroma of somebody else's problem.
+  fallback.taste: You reconsider. The station's cleaning schedule is more of a historical document.
+  dock.lockerSmell: Machine oil and your emergency biscuits. The biscuits are no longer classified as food.
+  concourse.teaSmell: Bergamot, steam, and the first good idea you've had all evening.
+  item.multitool: One tool. Eleven functions. Ten of them void the warranty.
+  item.fuse: A ceramic fuse, rated for industrial use and narrative convenience.
+  item.tea: Earl Grey. Almost certainly. Still warm enough to fog a sensor.
+  item.pass: A departure pass with an impressive number of digital stamps. The observatory's
+    navigation terminal can read it.
+  dock.enter: Meridian Station, Dock 07. The last shuttle home waits beneath a sky that has better
+    things to do.
+  dock.locker: Your orange equipment locker. You distinctly remember leaving a multitool in there.
+    Along with your ambition.
+  dock.tool: You pocket the multitool. Finally, some transferable skills.
+  dock.empty: The locker is empty. Even your ambition has clocked out.
+  dock.shuttle: "Your ride home. The departure display reads: POWER OFFLINE / FLIGHT PLAN MISSING."
+  dock.noPower: The shuttle won't release from its cradle without station power. The maintenance bay
+    is through the door on the right.
+  dock.noCourse: Power restored. The shuttle now demands a flight plan. Apparently 'away from here' is
+    not a destination.
+  dock.maintenance: Maintenance. Where all the station's problems become your problems.
+  dock.concourse: The concourse lift. A faint automated announcement apologizes for the inconvenience of existing.
+  dock.sign: "MERIDIAN / DOCK 07. Underneath, someone has scratched: IT'S A LIVING."
+  maintenance.enter: The maintenance bay smells of warm circuitry and deferred decisions. A red
+    indicator blinks at you, accusingly.
+  maintenance.cabinet: "A salvage cabinet. Behind its screwed-down cover: one perfectly good ceramic fuse."
+  maintenance.open: You undo the cover with the multitool and salvage the fuse. This is why they pay
+    you the adequate bucks.
+  maintenance.needTool: The cover is screwed shut. You left a multitool in your dock locker.
+  maintenance.empty: The salvage cabinet has given all it has to give.
+  maintenance.panel: "The main power panel has an empty fuse socket. The label reads: PLEASE DO NOT
+    SUBSTITUTE CUTLERY."
+  maintenance.needFuse: The empty socket needs a ceramic fuse. There's one in the salvage cabinet.
+  maintenance.power: The fuse clicks into place. Somewhere, several thousand overdue status reports
+    begin printing. Power is back.
+  maintenance.running: All systems nominal. An unfamiliar and probably temporary condition.
+  maintenance.dock: Back to Dock 07. Your shuttle is still there, being expensive.
+  maintenance.diagram: A wiring diagram annotated by six generations of increasingly pessimistic engineers.
+  concourse.enter: The concourse is deserted, except for a service automaton whose shift appears to
+    have started before recorded history.
+  concourse.clerk: "A service automaton, unit PIP-9. Its name badge says: HAPPY TO HELP. Its posture
+    suggests otherwise."
+  concourse.tea: A tea dispenser. The options are EARL GREY, EARL GREY, and a third, less confident EARL GREY.
+  concourse.noPower: The dispenser is out of power. PIP-9 regards it with something remarkably close to longing.
+  concourse.takeTea: "The dispenser produces a steaming cup of tea. A tiny display says: YOU'RE
+    WELCOME, VALUED ORGANISM."
+  concourse.noTea: One complimentary beverage per remaining employee. The dispenser is very strict about this.
+  concourse.offerTea: PIP-9 cradles the hot cup against its temperature sensor. "Calibration restored.
+    I find your paperwork suddenly immaculate." It hands you a departure pass.
+  concourse.authorized: "\"Your departure is already authorized. Please don't make me feel things twice.\""
+  concourse.dock: The lift descends to the docking level.
+  concourse.observatory: The observatory houses the navigation terminal. Also an excellent view of places you are not.
+  concourse.notice: "EMPLOYEE OF THE MONTH: VACANT. Applications have been suspended due to
+    overwhelming lack of interest."
+  pip.prompt: '"Good evening. Please state the nature of your administrative disappointment."'
+  pip.help: '"Restore station power. Obtain a departure pass from me. Register it at the observatory
+    terminal. Then board your shuttle. We believe in making travel memorable."'
+  pip.cold: '"I would authorize you, but my thermal sensor is below operating temperature. The
+    beverage dispenser usually assists. Please interpret that as broadly as you need."'
+  pip.power: '"I am on backup power. The rest of the station is on optimism. Try the maintenance bay."'
+  pip.thanks: '"Safe travels, Mara. And... thank you for the tea."'
+  pip.bye: '"Thank you for choosing Meridian. Statistically, some people do."'
+  observatory.enter: Beyond the glass, the planet turns without filling out a single form. The
+    navigation terminal waits beneath it.
+  observatory.terminal: A navigation terminal with a departure-pass reader. It promises to make
+    leaving almost straightforward.
+  observatory.noPower: The terminal is dark. Restore power in the maintenance bay.
+  observatory.needPass: The terminal needs a departure pass. PIP-9 in the concourse handles those,
+    when suitably motivated.
+  observatory.course: Your pass is accepted. A safe route home scrolls across the display and uploads
+    to your shuttle. All that's left is to leave.
+  observatory.ready: FLIGHT PLAN ACCEPTED. DOCK 07 READY. For once, the computer and you want the same thing.
+  observatory.window: Clouds drift over an ocean the color of old jade. Somewhere down there is your
+    apartment. And a plant you should probably water.
+  observatory.concourse: Back to the concourse. One last brush with customer service.
+  ending: 'The clamps release. Meridian shrinks to a handful of lights behind you. PIP-9 sends one
+    final message: "Your overtime request has been denied. Travel safely." You set a course for
+    home. Tomorrow can fill out its own forms.'
+scenes:
+  dock:
+    name: Dock 07
+    subtitle: MERIDIAN STATION / ARRIVALS & DEPARTURES
+    description: dock.enter
+    background: art/dock.svg
+    foreground: art/dock-front.svg
+    spawn: { x: 106, y: 175 }
+    walkable:
+      - { x: 13, y: 156 }
+      - { x: 307, y: 156 }
+      - { x: 307, y: 189 }
+      - { x: 13, y: 189 }
+    depth:
+      farY: 150
+      nearY: 195
+      farScale: 0.78
+      nearScale: 1.05
+    objects:
+      locker:
+        name: Equipment locker
+        bounds: [ 18, 99, 36, 55 ]
+        approach: { x: 46, y: 165 }
+        look: dock.locker
+      shuttle:
+        name: Shuttle
+        bounds: [ 108, 88, 105, 62 ]
+        approach: { x: 160, y: 165 }
+        look: dock.shuttle
+      maintenance:
+        name: Maintenance bay
+        kind: exit
+        bounds: [ 268, 84, 40, 75 ]
+        approach: { x: 284, y: 165 }
+        look: dock.maintenance
+      concourse:
+        name: Concourse lift
+        kind: exit
+        bounds: [ 65, 88, 30, 67 ]
+        approach: { x: 81, y: 165 }
+        look: dock.concourse
+      sign:
+        name: Dock sign
+        bounds: [ 14, 38, 57, 22 ]
+        approach: { x: 43, y: 165 }
+        look: dock.sign
+    rules:
+      - id: smell-locker
+        on:
+          verb: smell
+          target: locker
+        then:
+          - kind: say
+            text: dock.lockerSmell
+      - id: take-tool
+        on:
+          verb: interact
+          target: locker
+        when:
+          - kind: state
+            key: toolTaken
+            equals: false
+        then:
+          - kind: give
+            item: multitool
+          - kind: set
+            key: toolTaken
+            value: true
+          - kind: animate
+            duration: 280
+          - kind: sound
+            cue: success
+          - kind: say
+            text: dock.tool
+      - id: empty-locker
+        on:
+          verb: interact
+          target: locker
+        when:
+          - kind: state
+            key: toolTaken
+            equals: true
+        then:
+          - kind: say
+            text: dock.empty
+      - id: to-maintenance
+        on:
+          verb: interact
+          target: maintenance
+        then:
+          - kind: go
+            scene: maintenance
+      - id: to-concourse
+        on:
+          verb: interact
+          target: concourse
+        then:
+          - kind: go
+            scene: concourse
+      - id: launch-unpowered
+        on:
+          verb: interact
+          target: shuttle
+        when:
+          - kind: state
+            key: power
+            equals: false
+        then:
+          - kind: say
+            text: dock.noPower
+          - kind: sound
+            cue: error
+      - id: launch-no-course
+        on:
+          verb: interact
+          target: shuttle
+        when:
+          - kind: state
+            key: power
+            equals: true
+          - kind: state
+            key: course
+            equals: false
+        then:
+          - kind: say
+            text: dock.noCourse
+      - id: launch
+        on:
+          verb: interact
+          target: shuttle
+        when:
+          - kind: state
+            key: power
+            equals: true
+          - kind: state
+            key: course
+            equals: true
+        then:
+          - kind: sound
+            cue: success
+          - kind: cutscene
+            cutscene: departure
+          - kind: end
+            text: ending
+    lights:
+      - x: 277
+        y: 90
+        width: 20
+        height: 2
+        color: "#72dcc8"
+        period: 2300
+      - x: 120
+        y: 139
+        width: 5
+        height: 2
+        color: "#ffb565"
+        period: 700
+        when:
+          - kind: state
+            key: course
+            equals: true
+  maintenance:
+    name: Maintenance
+    subtitle: MERIDIAN STATION / ENGINEERING DECK
+    description: maintenance.enter
+    background: art/maintenance.svg
+    foreground: art/maintenance-front.svg
+    spawn: { x: 42, y: 178 }
+    walkable:
+      - { x: 12, y: 157 }
+      - { x: 306, y: 157 }
+      - { x: 306, y: 190 }
+      - { x: 12, y: 190 }
+    depth:
+      farY: 148
+      nearY: 195
+      farScale: 0.8
+      nearScale: 1.08
+    objects:
+      dock:
+        name: Dock 07
+        kind: exit
+        bounds: [ 7, 84, 43, 73 ]
+        approach: { x: 32, y: 167 }
+        look: maintenance.dock
+      cabinet:
+        name: Salvage cabinet
+        bounds: [ 65, 96, 54, 58 ]
+        approach: { x: 97, y: 168 }
+        look: maintenance.cabinet
+      panel:
+        name: Power panel
+        bounds: [ 219, 71, 66, 78 ]
+        approach: { x: 250, y: 169 }
+        look: maintenance.panel
+      diagram:
+        name: Wiring diagram
+        bounds: [ 136, 69, 43, 34 ]
+        approach: { x: 157, y: 168 }
+        look: maintenance.diagram
+    rules:
+      - id: to-dock
+        on:
+          verb: interact
+          target: dock
+        then:
+          - kind: go
+            scene: dock
+      - id: cabinet-closed
+        on:
+          verb: interact
+          target: cabinet
+        when:
+          - kind: state
+            key: fuseTaken
+            equals: false
+        then:
+          - kind: say
+            text: maintenance.needTool
+      - id: open-cabinet
+        on:
+          verb: use
+          target: cabinet
+          item: multitool
+        when:
+          - kind: state
+            key: fuseTaken
+            equals: false
+        then:
+          - kind: give
+            item: fuse
+          - kind: set
+            key: fuseTaken
+            value: true
+          - kind: animate
+            duration: 400
+          - kind: say
+            text: maintenance.open
+          - kind: sound
+            cue: success
+      - id: empty-cabinet
+        on:
+          verb: interact
+          target: cabinet
+        when:
+          - kind: state
+            key: fuseTaken
+            equals: true
+        then:
+          - kind: say
+            text: maintenance.empty
+      - id: panel-empty
+        on:
+          verb: interact
+          target: panel
+        when:
+          - kind: state
+            key: power
+            equals: false
+        then:
+          - kind: say
+            text: maintenance.needFuse
+      - id: restore-power
+        on:
+          verb: use
+          target: panel
+          item: fuse
+        when:
+          - kind: state
+            key: power
+            equals: false
+        then:
+          - kind: remove
+            item: fuse
+          - kind: set
+            key: power
+            value: true
+          - kind: cutscene
+            cutscene: power-restored
+          - kind: say
+            text: maintenance.power
+      - id: panel-running
+        on:
+          verb: interact
+          target: panel
+        when:
+          - kind: state
+            key: power
+            equals: true
+        then:
+          - kind: say
+            text: maintenance.running
+    lights:
+      - x: 244
+        y: 83
+        width: 7
+        height: 3
+        color: "#ff6e58"
+        period: 800
+        when:
+          - kind: state
+            key: power
+            equals: false
+      - x: 236
+        y: 100
+        width: 34
+        height: 14
+        color: "#65e2bb"
+        period: 3600
+        when:
+          - kind: state
+            key: power
+            equals: true
+  concourse:
+    name: The Concourse
+    subtitle: MERIDIAN STATION / PASSENGER SERVICES
+    description: concourse.enter
+    background: art/concourse.svg
+    foreground: art/concourse-front.svg
+    spawn: { x: 44, y: 177 }
+    walkable:
+      - { x: 12, y: 160 }
+      - { x: 308, y: 160 }
+      - { x: 308, y: 190 }
+      - { x: 12, y: 190 }
+    depth:
+      farY: 154
+      nearY: 195
+      farScale: 0.8
+      nearScale: 1.08
+    objects:
+      dock:
+        name: Dock lift
+        kind: exit
+        bounds: [ 8, 87, 40, 69 ]
+        approach: { x: 33, y: 168 }
+        look: concourse.dock
+      clerk:
+        name: PIP-9
+        kind: actor
+        bounds: [ 137, 87, 44, 70 ]
+        approach: { x: 156, y: 170 }
+        look: concourse.clerk
+        sprite:
+          src: art/pip.svg
+          x: 146
+          y: 97
+          width: 25
+          height: 47
+      dispenser:
+        name: Tea dispenser
+        bounds: [ 211, 89, 37, 67 ]
+        approach: { x: 230, y: 169 }
+        look: concourse.tea
+      observatory:
+        name: Observatory
+        kind: exit
+        bounds: [ 274, 78, 39, 81 ]
+        approach: { x: 291, y: 169 }
+        look: concourse.observatory
+      notice:
+        name: Noticeboard
+        bounds: [ 65, 92, 39, 29 ]
+        approach: { x: 87, y: 169 }
+        look: concourse.notice
+    rules:
+      - id: to-dock
+        on:
+          verb: interact
+          target: dock
+        then:
+          - kind: go
+            scene: dock
+      - id: to-observatory
+        on:
+          verb: interact
+          target: observatory
+        then:
+          - kind: go
+            scene: observatory
+      - id: talk-pip
+        on:
+          verb: talk
+          target: clerk
+        then:
+          - kind: dialogue
+            dialogue: pip
+      - id: smell-tea
+        on:
+          verb: smell
+          target: dispenser
+        when:
+          - kind: state
+            key: power
+            equals: true
+        then:
+          - kind: say
+            text: concourse.teaSmell
+      - id: greet-pip
+        on:
+          verb: interact
+          target: clerk
+        then:
+          - kind: dialogue
+            dialogue: pip
+      - id: dispenser-unpowered
+        on:
+          verb: interact
+          target: dispenser
+        when:
+          - kind: state
+            key: power
+            equals: false
+        then:
+          - kind: say
+            text: concourse.noPower
+      - id: take-tea
+        on:
+          verb: interact
+          target: dispenser
+        when:
+          - kind: state
+            key: power
+            equals: true
+          - kind: state
+            key: teaTaken
+            equals: false
+        then:
+          - kind: give
+            item: tea
+          - kind: set
+            key: teaTaken
+            value: true
+          - kind: say
+            text: concourse.takeTea
+          - kind: sound
+            cue: success
+      - id: tea-limit
+        on:
+          verb: interact
+          target: dispenser
+        when:
+          - kind: state
+            key: power
+            equals: true
+          - kind: state
+            key: teaTaken
+            equals: true
+        then:
+          - kind: say
+            text: concourse.noTea
+      - id: offer-tea
+        on:
+          verb: use
+          target: clerk
+          item: tea
+        when:
+          - kind: state
+            key: clearance
+            equals: false
+        then:
+          - kind: remove
+            item: tea
+          - kind: give
+            item: pass
+          - kind: set
+            key: clearance
+            value: true
+          - kind: say
+            text: concourse.offerTea
+          - kind: sound
+            cue: success
+    lights:
+      - x: 152
+        y: 109
+        width: 3
+        height: 2
+        color: "#83f6de"
+        period: 3100
+      - x: 221
+        y: 102
+        width: 16
+        height: 5
+        color: "#fac47d"
+        period: 3000
+        when:
+          - kind: state
+            key: power
+            equals: true
+  observatory:
+    name: The Observatory
+    subtitle: MERIDIAN STATION / CELESTIAL NAVIGATION
+    description: observatory.enter
+    background: art/observatory.svg
+    foreground: art/observatory-front.svg
+    spawn: { x: 47, y: 178 }
+    walkable:
+      - { x: 12, y: 157 }
+      - { x: 309, y: 157 }
+      - { x: 309, y: 190 }
+      - { x: 12, y: 190 }
+    depth:
+      farY: 150
+      nearY: 195
+      farScale: 0.8
+      nearScale: 1.08
+    objects:
+      concourse:
+        name: Concourse
+        kind: exit
+        bounds: [ 4, 79, 43, 79 ]
+        approach: { x: 28, y: 170 }
+        look: observatory.concourse
+      terminal:
+        name: Navigation terminal
+        bounds: [ 178, 116, 67, 43 ]
+        approach: { x: 209, y: 168 }
+        look: observatory.terminal
+      window:
+        name: Planet Meridian
+        bounds: [ 77, 26, 184, 80 ]
+        approach: { x: 126, y: 160 }
+        look: observatory.window
+    rules:
+      - id: to-concourse
+        on:
+          verb: interact
+          target: concourse
+        then:
+          - kind: go
+            scene: concourse
+      - id: terminal-unpowered
+        on:
+          verb: interact
+          target: terminal
+        when:
+          - kind: state
+            key: power
+            equals: false
+        then:
+          - kind: say
+            text: observatory.noPower
+      - id: terminal-no-pass
+        on:
+          verb: interact
+          target: terminal
+        when:
+          - kind: state
+            key: power
+            equals: true
+          - kind: state
+            key: course
+            equals: false
+        then:
+          - kind: say
+            text: observatory.needPass
+      - id: plot-course
+        on:
+          verb: use
+          target: terminal
+          item: pass
+        when:
+          - kind: state
+            key: power
+            equals: true
+          - kind: state
+            key: course
+            equals: false
+        then:
+          - kind: remove
+            item: pass
+          - kind: set
+            key: course
+            value: true
+          - kind: animate
+            duration: 350
+          - kind: sound
+            cue: success
+          - kind: say
+            text: observatory.course
+      - id: terminal-ready
+        on:
+          verb: interact
+          target: terminal
+        when:
+          - kind: state
+            key: course
+            equals: true
+        then:
+          - kind: say
+            text: observatory.ready
+    lights:
+      - x: 193
+        y: 127
+        width: 33
+        height: 8
+        color: "#6fdfcc"
+        period: 4200
+        when:
+          - kind: state
+            key: power
+            equals: true
+dialogues:
+  pip:
+    speaker: PIP-9
+    prompt: pip.prompt
+    choices:
+      - id: help
+        label: How do I get off this station?
+        then:
+          - kind: say
+            text: pip.help
+            speaker: PIP-9
+      - id: cold
+        label: Can you authorize my departure?
+        when:
+          - kind: state
+            key: clearance
+            equals: false
+        then:
+          - kind: say
+            text: pip.cold
+            speaker: PIP-9
+      - id: power
+        label: Why is everything offline?
+        when:
+          - kind: state
+            key: power
+            equals: false
+        then:
+          - kind: say
+            text: pip.power
+            speaker: PIP-9
+      - id: thanks
+        label: Thanks for your help, PIP.
+        when:
+          - kind: state
+            key: clearance
+            equals: true
+        then:
+          - kind: say
+            text: pip.thanks
+            speaker: PIP-9
+      - id: bye
+        label: I'll leave you to it.
+        then:
+          - kind: say
+            text: pip.bye
+            speaker: PIP-9

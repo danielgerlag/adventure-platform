@@ -1,0 +1,57 @@
+import type { Verb } from '../engine/model';
+
+export const classicActions: { verb: Exclude<Verb, 'use'>; label: string; shortcut: string }[] = [
+  { verb: 'walk', label: 'Walk', shortcut: 'W' },
+  { verb: 'look', label: 'Look', shortcut: 'L' },
+  { verb: 'interact', label: 'Interact', shortcut: 'E' },
+  { verb: 'talk', label: 'Talk', shortcut: 'T' },
+  { verb: 'smell', label: 'Smell', shortcut: 'S' },
+  { verb: 'taste', label: 'Taste', shortcut: 'A' },
+];
+
+const glyphs = {
+  walk: '<path d="M4 2h7v9l3 3v5H2v-6h2z" fill="#bba37c"/><path d="M14 6h6v10l3 3v4H11v-6h3z" fill="#ddc19a"/><path d="M2 17h12v3H2zm9 4h12v3H11z" fill="#314556"/><path d="M6 4h3v7H6zm10 4h2v8h-2z" fill="#f1d8ac"/><path d="M5 12h6m4 5h5" stroke="#75624f"/>',
+  look: '<path d="M1 11l4-4 6-3h3l6 4 3 4-4 5-6 3h-3l-6-4z" fill="#faf0c9"/><path d="M1 11l4-5 6-3h3l6 4 3 5-5-3-6-3-6 2z" fill="#c69365"/><path d="M8 7h7l3 4v4l-4 3H9l-3-4v-4z" fill="#76b1ba"/><path d="M10 9h4v7h-4z" fill="#162936"/><path d="M9 8h3v3H9z" fill="#fffbe0"/>',
+  interact: '<path d="M6 13V5h3V2h3v2h3v2h3v5h3v7l-5 5H9l-7-9v-3h3z" fill="#d9a57f"/><path d="M7 6h2v8H7zm4-2h2v10h-2zm4 3h2v7h-2z" fill="#ffe0af"/><path d="M6 16l4 5h6l4-4v3l-4 4H9l-5-6z" fill="#9e6b56"/><path d="M9 22h8v2H9z" fill="#8ba7a4"/>',
+  talk: '<path d="M8 2h9l3 4v8l-4 4v4H8v-5H5v-5H2l3-5z" fill="#dbad86"/><path d="M8 3h9l2 3H8L6 9H4z" fill="#8f634e"/><path d="M5 9h4v2H5z" fill="#283646"/><path d="M4 14h5v4H5z" fill="#804c45"/><path d="M5 14h5v2H5z" fill="#fff0c5"/><path d="M1 18h2v3H1m19-10h3v2h-3m-1 5 3 2" stroke="#e5c287" fill="#e5c287"/>',
+  smell: '<path d="M11 2h7l1 4-3 3 1 8-3 4H7l-3-3 1-3 4-3z" fill="#d3a17d"/><path d="M12 3h3l-2 8-5 5H6l6-7z" fill="#ffe0af"/><path d="M7 17h3v2H7zm6 1h3v2h-3z" fill="#784f43"/><path d="M2 3v4l3 2v3m19-7-3 3v4" stroke="#c8ddd1" fill="none"/>',
+  taste: '<path d="M2 8l5-4 5 2 5-2 5 4v7l-5 4H7l-5-4z" fill="#a05c59"/><path d="M3 8h18v6H3z" fill="#382c3e"/><path d="M4 8h16v3H4z" fill="#f1debd"/><path d="M9 12h8v8l-3 3h-3l-3-3z" fill="#e89693"/><path d="M12 13h2v7h-2z" fill="#b36471"/><path d="M3 6l4-3 5 2 5-2 4 3" stroke="#f2b2a3" fill="none"/>',
+  inventory: '<path d="M7 3h10l2 5h3v14H2V8h3z" fill="#8b9b79"/><path d="M8 4h8v4H8z" fill="#243b40"/><path d="M3 9h18v5H3z" fill="#d0ba85"/><path d="M3 15h18v6H3z" fill="#a99567"/><path d="M10 12h4v5h-4z" fill="#ebdba4"/><path d="M5 17h2v3H5zm13 0h2v3h-2z" fill="#576850"/>',
+  settings: '<path d="M9 1h6v4l3 1 3-2 3 5-4 2v3l4 2-3 5-3-2-3 1v4H9v-4l-3-1-3 2-3-5 4-2v-3L0 9l3-5 3 2 3-1z" fill="#9caeae"/><path d="M9 8h6l2 3v4l-3 3H9l-3-3v-4z" fill="#334b5a"/><path d="M10 9h4v2h-4z" fill="#e7dbc3"/>',
+  empty: '<path d="M6 6h12v12H6z" fill="#53666a"/><path d="M8 8h8v8H8z" fill="#80918b"/><path d="M11 3h2v3h-2zm0 15h2v3h-2zM3 11h3v2H3zm15 0h3v2h-3z" fill="#b1b8a3"/>',
+};
+export type ControlIcon = keyof typeof glyphs;
+export interface ControlArt { src: string; cursor: string }
+
+export function imageCursor(image: HTMLImageElement): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 48;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Could not create adventure cursors.');
+  context.imageSmoothingEnabled = false;
+  const scale = 44 / Math.max(image.naturalWidth, image.naturalHeight);
+  const width = Math.round(image.naturalWidth * scale);
+  const height = Math.round(image.naturalHeight * scale);
+  context.drawImage(image, Math.floor((48 - width) / 2), Math.floor((48 - height) / 2), width, height);
+  return `url("${canvas.toDataURL('image/png')}") 24 24, auto`;
+}
+
+async function loadIcon(name: ControlIcon): Promise<ControlArt> {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-1 -1 26 26" shape-rendering="crispEdges"><g stroke="#182936" stroke-width=".7" stroke-linejoin="miter">${glyphs[name]}</g></svg>`;
+  const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  const image = new Image();
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error(`Could not load the ${name} control icon.`));
+    image.src = src;
+  });
+  return { src, cursor: imageCursor(image) };
+}
+
+export async function loadControlArt(): Promise<Record<ControlIcon, ControlArt>> {
+  const [walk, look, interact, talk, smell, taste, inventory, settings, empty] = await Promise.all([
+    loadIcon('walk'), loadIcon('look'), loadIcon('interact'), loadIcon('talk'),
+    loadIcon('smell'), loadIcon('taste'), loadIcon('inventory'), loadIcon('settings'), loadIcon('empty'),
+  ]);
+  return { walk, look, interact, talk, smell, taste, inventory, settings, empty };
+}
