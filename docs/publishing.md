@@ -40,6 +40,6 @@ Old-version saves are rejected rather than silently altered. Tell players before
 
 ## Include licensed assets
 
-The included scenes, character sprites, writing, and synthesized audio are original. The build copies the runtime-library and font licenses into `dist/licenses/`. Keep this directory in your deployment.
+The included scenes, character sprites, writing, and synthesized audio are original. The project uses the MIT License. The build copies it to `dist/licenses/wayfarer-MIT.txt` alongside the runtime-library and font licenses. Keep this directory in your deployment.
 
 Use artwork, music, and writing that you own or have permission to distribute. The project does not include or load assets from Sierra games.

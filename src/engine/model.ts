@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { containsPoint } from './navigation';
+import { containsPoint } from './navigation.js';
 
 const id = z.string().regex(/^[a-zA-Z][a-zA-Z0-9._-]*$/);
 const text = z.string().min(1);

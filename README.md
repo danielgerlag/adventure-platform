@@ -15,6 +15,28 @@ npm run dev
 
 Open the URL printed by Vite, normally `http://localhost:5173`. The **Documentation** link opens the bundled authoring guide. The game picker switches between the demo and the independent example.
 
+## Use the npm engine
+
+After the first npm release, install the engine and YAML parser:
+
+```sh
+npm install wayfarer-adventure-platform yaml
+```
+
+Given your game definition as a YAML string named `source`:
+
+```js
+import { parse } from 'yaml';
+import { Adventure, loadGame } from 'wayfarer-adventure-platform';
+
+const adventure = new Adventure(loadGame(parse(source)));
+console.log(adventure.world);
+```
+
+The package exports the headless engine as ESM with TypeScript declarations. Your application handles input and presentation effects. The package also includes the prebuilt browser playground under `dist/`. The game scaffolder remains repository tooling, not an installed CLI.
+
+The package name is currently `wayfarer-adventure-platform`. See the [npm release guide](docs/releasing.md) for first-publish setup and GitHub Actions.
+
 ## Classic controls
 
 Move the pointer to the scene's top edge to reveal the icon bar, or select **Actions**. Right-click cycles action cursors; left-click performs the selected action. The game starts in **Walk** mode.
@@ -56,8 +78,13 @@ Individual commands:
 npm test
 npm run build
 npm run test:e2e
+npm run test:package
 npm run build:art
 ```
+
+Run `build` before `test:package`. The package check installs the actual tarball in a temporary project, checks its public TypeScript types, and plays the Glasshouse rules through the installed engine. It also verifies save restoration and the packed file list. The verified tarball is saved as `artifacts/package.tgz`.
+
+CI runs these checks on pull requests and pushes to `main`. A published GitHub release repeats verification, then publishes the same tarball. For the initial publication, add a temporary `NPM_TOKEN` secret to the GitHub `npm` environment. After configuring npm trusted publishing, remove the secret and revoke the token. Credentials never belong in the repository.
 
 `build:art` regenerates the original SVG artwork deterministically, including shaded planetary terrain and clouds, worn metal panels, floor reflections, greenhouse foliage, and 20×36-pixel character frames. The generated files are included, so this command is not needed to play.
 
@@ -66,11 +93,13 @@ npm run build:art
 | Path | Responsibility |
 |---|---|
 | `src/engine/` | Definition schema, reference validation, rules, world state, navigation, saves |
+| `src/index.ts` | Public npm engine exports |
 | `src/player/` | Canvas presentation, sprite movement, original synthesized audio |
 | `src/main.ts` | Input, accessible scene controls, inventory, save UI, inspector |
 | `public/games/` | Game catalog and independent declarative game packages |
 | `public/art/` | Original generated scene, character, and inventory artwork |
 | `scripts/` | Game scaffold and reproducible artwork generator |
+| `.github/workflows/` | CI checks and release-triggered npm publishing |
 | `docs/` | Documentation, also bundled into `docs.html` |
 | `tests/` | Engine, content, scaffold, and real-browser tests |
 
@@ -83,3 +112,5 @@ The initial renderer uses square-pixel scaling of a 320×200 demo canvas. It doe
 Fonts are bundled. Games make no third-party runtime requests and require no backend. Publish `dist/` on a static host; see the [publishing guide](docs/publishing.md).
 
 All demo art, characters, writing, and synthesized sound are original. No Sierra assets are included. The art is a stylized prototype, not a claim of hand-painted SQ4 production parity. The build includes runtime-library and font licenses in `dist/licenses/`.
+
+Licensed under the [MIT License](LICENSE). Bundled third-party libraries and fonts retain their own licenses.

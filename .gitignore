@@ -1,5 +1,8 @@
 node_modules/
 dist/
+lib/
+artifacts/
+*.tgz
 playwright-report/
 test-results/
 .DS_Store

@@ -1,14 +1,40 @@
 {
   "name": "wayfarer-adventure-platform",
   "version": "0.1.0",
-  "private": true,
+  "description": "A YAML-driven adventure game engine and browser playground.",
+  "license": "MIT",
   "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./package.json": "./package.json",
+    "./dist/*": "./dist/*"
+  },
+  "files": ["lib", "dist", "docs"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danielgerlag/adventure-platform.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && node scripts/copy-licenses.mjs && vite build",
+    "build": "npm run build:package && tsc --noEmit && node scripts/copy-licenses.mjs && vite build",
+    "build:package": "node scripts/build-package.mjs",
+    "prepack": "npm run build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:package": "node scripts/test-package.mjs",
     "check": "npm run build && npm test && npm run test:e2e",
     "build:art": "node scripts/build-art.mjs",
     "create-game": "node scripts/create-game.mjs"

@@ -1,4 +1,4 @@
-import type { Point } from './model';
+import type { Point } from './model.js';
 
 export function distance(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);

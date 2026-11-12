@@ -6,11 +6,12 @@ import cutscenes from '../docs/cutscenes.md?raw';
 import examples from '../docs/examples.md?raw';
 import walkthrough from '../docs/walkthrough.md?raw';
 import publishing from '../docs/publishing.md?raw';
+import releasing from '../docs/releasing.md?raw';
 import architecture from '../docs/architecture.md?raw';
 import './style.css';
 import './docs.css';
 
-const documents = { quickstart, scenes, rules, cutscenes, examples, walkthrough, publishing, architecture };
+const documents = { quickstart, scenes, rules, cutscenes, examples, walkthrough, publishing, releasing, architecture };
 const root = document.getElementById('docs-content');
 if (root) {
   root.replaceChildren();

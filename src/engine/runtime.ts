@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { pointSchema, type Action, type Condition, type Game, type Intent, type Point, type Scene } from './model';
-import { containsPoint } from './navigation';
+import { pointSchema, type Action, type Condition, type Game, type Intent, type Point, type Scene } from './model.js';
+import { containsPoint } from './navigation.js';
 
 const messageSchema = z.object({ text: z.string(), speaker: z.string() }).strict();
 const stateSchema = z.object({
