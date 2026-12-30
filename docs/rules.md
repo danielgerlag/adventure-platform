@@ -123,7 +123,7 @@ Restore parses untrusted JSON and validates references, state domains, position,
 
 Validation checks structural consistency, not whether a player could reach that state through legal moves. Saves are editable single-player files, not anti-cheat records.
 
-Autosaves and manual quick saves use different local-storage keys scoped to game ID and version. Autosaves occur at completed interaction or movement boundaries. Export and import provide portable JSON backups. Imports are limited to 256 KB.
+Autosaves and manual quick saves use different local-storage keys scoped to game ID and version. Autosaves occur at completed interaction or movement boundaries. Export and import provide portable JSON backups. Imports are limited to 256 KB. For larger saves, **Export save** offers a smaller copy that omits only the oldest journal entries needed to fit. Your current journal and browser saves remain unchanged. If game progress alone exceeds the limit, export reports an error.
 
 Restoring or importing a save clears the item cursor and selects Walk. The player also returns to Walk when a rule consumes the selected item.
 
