@@ -18,7 +18,7 @@ const soundSchema = z.object({ kind: z.literal('sound'), cue: z.enum(['success',
 const animationSchema = z.object({ kind: z.literal('animate'), duration: z.number().min(0).max(5000) }).strict();
 const duration = z.number().min(0).max(30_000);
 const shotSchema = z.object({ kind: z.literal('shot'), scene: id, player: pointSchema }).strict();
-const cutsceneStepSchema = z.discriminatedUnion('kind', [
+export const cutsceneStepSchema = z.discriminatedUnion('kind', [
   shotSchema,
   z.object({ kind: z.literal('caption'), text: id, speaker: text.default('Narrator'), duration: duration.default(2500) }).strict(),
   z.object({ kind: z.literal('walk'), to: pointSchema }).strict(),

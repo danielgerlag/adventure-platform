@@ -26,8 +26,23 @@ async function checkServer(home, { command, args }) {
     await client.connect(new StdioClientTransport({
       command, args, cwd: home, env: { WAYFARER_HOME: join(home, 'games') },
     }));
+    const { tools } = await client.listTools();
+    assert.ok(tools.some(tool => tool.name === 'edit_adventure'));
+    // Hosts that decode items as one schema cannot load Draft 7 tuples.
+    function checkItems(schema, path) {
+      if (!schema || typeof schema !== 'object') return;
+      assert.ok(!Array.isArray(schema.items), path + '.items must be a single schema');
+      for (const [key, value] of Object.entries(schema)) checkItems(value, path + '.' + key);
+    }
+    for (const tool of tools) checkItems(tool.inputSchema, tool.name);
     const result = await client.callTool({ name: 'create_adventure', arguments: { title: 'First game', templateId: 'glasshouse' } });
     assert.equal(result.structuredContent?.revision, 1);
+    const edited = await client.callTool({ name: 'edit_adventure', arguments: {
+      projectId: result.structuredContent.projectId, baseRevision: 1,
+      operations: [{ op: 'set_metadata', title: 'Second draft' }],
+    } });
+    assert.equal(edited.structuredContent?.revision, 2);
+    assert.equal(edited.structuredContent?.title, 'Second draft');
   } finally {
     await client.close();
   }
@@ -97,6 +112,8 @@ test('Antigravity installs an executable plugin and protects local modifications
   const root = join(home, '.gemini', 'config', 'plugins', 'wayfarer');
   run('install', 'antigravity');
   const server = JSON.parse(readFileSync(join(root, 'mcp.json'), 'utf8')).mcpServers.wayfarer;
+  const native = JSON.parse(readFileSync(join(root, 'mcp_config.json'), 'utf8')).mcpServers.wayfarer;
+  assert.deepEqual(native, { command: server.command, args: server.args });
   await checkServer(home, { command: process.execPath, args: [server.args[0].replace('${PLUGIN_ROOT}', root)] });
   writeFileSync(join(root, 'personal.txt'), 'keep');
   for (const verb of ['install', 'uninstall']) assert.throws(() => run(verb, 'antigravity'), /modified/);

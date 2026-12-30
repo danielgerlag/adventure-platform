@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { gameSchema, loadGame, type Game, type Scene, type SceneObject } from '../engine/model.js';
+import { cutsceneStepSchema, gameSchema, loadGame, type Game, type Scene, type SceneObject } from '../engine/model.js';
 import { id, checkSize } from './limits.js';
 
 export { runWalkthrough, walkthroughSchema } from './walkthrough.js';
@@ -14,6 +14,18 @@ const rule = scene.shape.rules.element;
 const dialogue = fields.dialogues.valueType;
 const choice = dialogue.shape.choices.element;
 const actions = rule.shape.then.max(64);
+// The MCP SDK advertises tuples as Draft 7 items arrays. Hosts expecting a
+// single items schema can drop the entire edit tool. Keep the engine tuples
+// as the final check for positive dimensions and the required opening shot.
+const cutscene = fields.cutscenes.unwrap().valueType;
+const steps: z.ZodType<z.input<typeof cutsceneStepSchema>[]> = z.array(cutsceneStepSchema)
+  .min(1).max(100).describe('Start with a shot, then add any supported steps.');
+const editCutscene = cutscene.extend({ steps: steps.pipe(cutscene.shape.steps) });
+const editObject = object.extend({
+  bounds: z.array(z.number()).length(4)
+    .describe('[x, y, width, height] with positive width and height.').pipe(object.shape.bounds),
+});
+
 const operation = z.discriminatedUnion('op', [
   z.strictObject({
     op: z.literal('set_metadata'), title: text.optional(), subtitle: text.optional(),
@@ -28,10 +40,10 @@ const operation = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('put_dialogue'), id, dialogue: dialogue.extend({
     choices: z.array(choice.extend({ id, then: actions })).min(1).max(64),
   }) }),
-  z.strictObject({ op: z.literal('put_cutscene'), id, cutscene: fields.cutscenes.unwrap().valueType }),
+  z.strictObject({ op: z.literal('put_cutscene'), id, cutscene: editCutscene }),
   z.strictObject({ op: z.literal('put_objective'), objective: fields.objectives.element.extend({ id }) }),
   z.strictObject({ op: z.literal('put_rule'), scene: id, rule: rule.extend({ id, then: actions }) }),
-  z.strictObject({ op: z.literal('put_object'), scene: id, id, object }),
+  z.strictObject({ op: z.literal('put_object'), scene: id, id, object: editObject }),
   z.strictObject({ op: z.literal('add_room'), id, kit: id, ...room })
     .describe('Copy the kit layout and artwork into a new empty scene. Supply a text key as description.'),
   z.strictObject({
