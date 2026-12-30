@@ -1,4 +1,6 @@
 import { build } from 'esbuild';
+import { build as buildSite } from 'vite';
+import { siteFiles } from './assets.mjs';
 import { cp, readFile, writeFile, rm } from 'node:fs/promises';
 import './view/build.mjs';
 
@@ -11,9 +13,11 @@ await build({
   banner: { js: '#!/usr/bin/env node' },
 });
 await rm('build/site', { recursive: true, force: true });
-await cp('dist', 'build/site', { recursive: true });
+await buildSite({ build: { outDir: 'build/site', copyPublicDir: false } });
+for (const file of siteFiles) await cp('public/' + file, 'build/site/' + file);
 await cp('LICENSE', 'build/LICENSE');
-await cp('skills/wayfarer', 'build/skills/wayfarer', { recursive: true });
+await rm('build/skills', { recursive: true, force: true });
+await cp('skills/wayfarer/SKILL.md', 'build/skills/wayfarer/SKILL.md');
 await writeFile('build/package.json', JSON.stringify({
   name: 'wayfarer-mcp', version: manifest.version, license: manifest.license,
   description: 'Create, test and play Wayfarer adventures via MCP Apps',

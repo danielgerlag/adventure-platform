@@ -1,3 +1,4 @@
+import { checkpoints } from './checkpoints';
 import { App } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
@@ -82,16 +83,13 @@ async function play(result?: CallToolResult) {
     const resolveAsset = await (artwork ??= unpackArt());
     if (generation !== current) return;
     const { game, save, sequence } = snapshot.parse(data);
-    let saved = sequence;
     const unmount = await mountPlayer(root, {
       game: loadGame(game),
       resolveAsset,
       initialSave: save,
-      onSave: canSave ? async serialized => {
-        const args = { ...ids, save: serialized, sequence: saved + 1 };
-        checked(await app.callServerTool({ name: 'save_playthrough', arguments: args }));
-        saved = args.sequence;
-      } : undefined,
+      onSave: canSave ? checkpoints(sequence, async (save, sequence) => {
+        checked(await app.callServerTool({ name: 'save_playthrough', arguments: { ...ids, save, sequence } }));
+      }) : undefined,
       onSelection: ids && capabilities?.updateModelContext ? async (target, sceneId) => {
         await app.updateModelContext({
           structuredContent: { projectId: ids.projectId, revision: ids.revision, sceneId, target },

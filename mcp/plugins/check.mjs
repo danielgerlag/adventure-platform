@@ -1,3 +1,4 @@
+import { siteFiles } from '../assets.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -20,6 +21,10 @@ for (const host of ['portable', 'claude']) {
     assert.ok(!archive['server/server.mjs']);
     continue;
   }
+
+  const site = Object.keys(archive).filter(path => path.startsWith('server/site/'))
+    .map(path => path.slice('server/site/'.length)).filter(path => !path.startsWith('assets/'));
+  assert.deepEqual(site.sort(), [...siteFiles, 'index.html', 'docs.html'].sort());
 
   // Launch the actual packaged entry outside the checkout, with no npm install.
   const dir = await mkdtemp(join(tmpdir(), 'wayfarer-plugin-'));
