@@ -47,7 +47,15 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
     page.on('pageerror', e => errors.push(e.message));
     // Run the SDK host bridge in a parent document, forwarding requests to the real stdio server.
     await page.setContent('<meta name="viewport" content="width=device-width"><iframe sandbox="allow-scripts" style="border:0;width:100%;height:800px"></iframe>');
-    await page.exposeFunction('requestTool', (req: { name: string; arguments: Record<string, unknown> }) => call(req.name, req.arguments));
+    // Delay the first acknowledgement while the player completes another turn.
+    // Reopening the card must wait for that queued turn before loading its save.
+    let acknowledge!: () => void;
+    const firstSave = new Promise<void>(resolve => { acknowledge = resolve; });
+    await page.exposeFunction('requestTool', async (req: { name: string; arguments: Record<string, unknown> }) => {
+      const response = await call(req.name, req.arguments);
+      if (req.name === 'save_playthrough' && req.arguments.sequence === 1) await firstSave;
+      return response;
+    });
     const bundle = await build({ bundle: true, write: false, stdin: {
       resolveDir: process.cwd(), contents: `
         import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/app-bridge';
@@ -81,11 +89,14 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
     await click('Bottled rain');
     await click('Moonflower');
     await expect(frame.locator('#progress-count')).toHaveText('1 / 1');
-    await expect(frame.locator('#autosave-status')).toHaveText('Progress saved');
+    await expect(frame.locator('#autosave-status')).toHaveText('Saving…');
     await frame.locator('#app').screenshot({ path: info.outputPath('mcp.png') });
     const resume = await call('play_adventure', { ...ref, playthroughId: card.structuredContent!.playthroughId });
     await page.evaluate(result => (window as Window & { present?: (r: unknown) => Promise<void> }).present!(result), resume);
+    await expect(frame.locator('#welcome[hidden]')).toHaveCount(0);
+    acknowledge();
     await click('Continue adventure');
+    await expect(frame.locator('#progress-count')).toHaveText('1 / 1');
     await click('Actions');
     await click('Talk');
     await click('Garden gate');

@@ -23,16 +23,18 @@ export interface PlayerOptions {
 
 const mounts = new WeakMap<HTMLElement, () => void>();
 
-/** Mount a validated adventure. A new request on this root supersedes even a still-loading player. */
-export async function mountPlayer(root: HTMLElement, options: PlayerOptions): Promise<() => void> {
+/** Dispose synchronously, then await the returned promise to drain committed saves before reloading. */
+export async function mountPlayer(root: HTMLElement, options: PlayerOptions): Promise<() => Promise<void>> {
   mounts.get(root)?.();
   const lifecycle = new AbortController();
-  function dispose(): void {
-    if (lifecycle.signal.aborted) return;
+  let pendingWrites = () => Promise.resolve();
+  function dispose(): Promise<void> {
+    if (lifecycle.signal.aborted) return pendingWrites();
     lifecycle.abort();
     mounts.delete(root);
     root.classList.remove('embedded-player');
     root.replaceChildren();
+    return pendingWrites();
   }
   mounts.set(root, dispose);
   window.addEventListener('pagehide', event => {
@@ -40,7 +42,7 @@ export async function mountPlayer(root: HTMLElement, options: PlayerOptions): Pr
   }, { signal: lifecycle.signal });
   try {
     const [images, controls] = await Promise.all([loadImages(options.game, options.resolveAsset), loadControlArt()]);
-    if (!lifecycle.signal.aborted) initialize(root, options, images, controls, lifecycle.signal);
+    if (!lifecycle.signal.aborted) pendingWrites = initialize(root, options, images, controls, lifecycle.signal);
   } catch (error) {
     if (lifecycle.signal.aborted) return dispose;
     dispose();
@@ -55,7 +57,7 @@ function initialize(
   images: Map<string, HTMLImageElement>,
   controlArt: Awaited<ReturnType<typeof loadControlArt>>,
   signal: AbortSignal,
-): void {
+): () => Promise<void> {
   const requireElement = elementsIn(root);
   root.classList.toggle('embedded-player', !playground);
   function imageSource(src: string): string {
@@ -199,8 +201,8 @@ function initialize(
     const snapshot = adventure.save();
     saveStatus.textContent = 'Saving…';
     retry.hidden = true;
+    // Finish queued writes even after disposal has disabled player interactions.
     const pending = writes.then(async () => {
-      if (signal.aborted) return;
       try {
         await onSave(snapshot);
         if (!signal.aborted && writes === pending) saveStatus.textContent = playground ? 'Progress saved in this browser' : 'Progress saved';
@@ -658,4 +660,5 @@ function initialize(
     event.preventDefault();
   }, { signal });
   render();
+  return () => writes;
 }

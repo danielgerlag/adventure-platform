@@ -42,7 +42,8 @@ const connection = document.getElementById('connection')!;
 const message = document.getElementById('message')!;
 const retry = document.getElementById('retry')!;
 let generation = 0;
-let dispose: (() => void) | undefined;
+let dispose: (() => Promise<void>) | undefined;
+let draining = Promise.resolve();
 
 function status(text: string, action?: () => void) {
   message.textContent = text;
@@ -53,7 +54,7 @@ function status(text: string, action?: () => void) {
 
 function reset() {
   generation++;
-  dispose?.();
+  if (dispose) draining = dispose();
   dispose = undefined;
   root.replaceChildren();
 }
@@ -71,6 +72,9 @@ async function play(result?: CallToolResult) {
   const current = generation;
   status('Preparing your adventure…');
   try {
+    // Multiple host results can arrive during the same outstanding checkpoint.
+    await draining;
+    if (generation !== current) return;
     const ids = result && handle.parse(checked(result));
     const capabilities = app.getHostCapabilities();
     const canSave = ids && capabilities?.serverTools;
@@ -113,8 +117,9 @@ app.ontoolcancelled = () => {
   reset();
   status('Adventure cancelled.');
 };
-app.onteardown = () => {
+app.onteardown = async () => {
   reset();
+  await draining;
   return {};
 };
 if (preview) void play();
