@@ -10,7 +10,25 @@ The **definition** describes a game. The browser fetches `catalog.yaml` and the 
 
 The **world** describes one playthrough. `Adventure` in `src/engine/runtime.ts` owns inventory, finite state values, scene position, dialogue, objectives' inputs, and the journal. The runtime has no DOM, rendering library, or example-specific imports.
 
-The **player** connects browser input to the world. `src/main.ts` owns the interface and save controls. `SceneRenderer` owns canvas drawing and timed movement. `Soundscape` owns audio.
+The **player** connects browser input to the world. `src/main.ts` owns the playground catalog, inspector and local save slots. `SceneRenderer` owns canvas drawing and timed movement. `Soundscape` owns audio.
+
+### Embedding a game
+
+Import `mountPlayer` from `src/player/mount.ts` in a browser build. Use a dedicated document such as an iframe for its styles, IDs and keyboard shortcuts. Pass a validated game, a resolver for every image path, and optional host callbacks.
+
+```ts
+const dispose = await mountPlayer(root, {
+  game: loadGame(definition),
+  resolveAsset: path => assets.get(path) ?? missingAsset(path),
+  initialSave: checkpoint,
+  onSave: async snapshot => saveCheckpoint(snapshot),
+  onSelection: (target, scene) => selectObject(scene, target),
+});
+```
+
+The host owns the asset allowlist. Inventory icons must be readable by canvas for cursor generation. The player offers Continue for a supplied checkpoint. It serializes autosave writes and shows a retry action if a write fails. Without a save callback, turns stay in memory. Supplying a selection callback adds an explicit **Select object** mode that leaves the game world untouched.
+
+Call `dispose()` when removing the player. Mounting another game on the same root also disposes its predecessor and supersedes pending artwork loads. Keep checkpoints tied to the exact game revision used by the callback.
 
 `src/player/classic-controls.ts` defines the original pixel action icons, shortcuts, and raster cursors. The player filters optional actions from the game's `extraVerbs`, tracks the popup bar and inventory window, and sends named-target or background intents to the same runtime. Cursor selection and window state are UI preferences, not saved puzzle state.
 

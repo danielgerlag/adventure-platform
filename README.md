@@ -94,8 +94,8 @@ CI runs these checks on pull requests and pushes to `main`. A published GitHub r
 |---|---|
 | `src/engine/` | Definition schema, reference validation, rules, world state, navigation, saves |
 | `src/index.ts` | Public npm engine exports |
-| `src/player/` | Canvas presentation, sprite movement, original synthesized audio |
-| `src/main.ts` | Input, accessible scene controls, inventory, save UI, inspector |
+| `src/player/` | Embeddable player, canvas, controls, inventory, save UI, original synthesized audio |
+| `src/main.ts` | Playground catalog, local storage, inspector |
 | `public/games/` | Game catalog and independent declarative game packages |
 | `public/art/` | Original generated scene, character, and inventory artwork |
 | `scripts/` | Game scaffold and reproducible artwork generator |
