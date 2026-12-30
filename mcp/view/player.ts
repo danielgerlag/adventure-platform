@@ -14,28 +14,48 @@ const handle = z.object({
 });
 const snapshot = z.object({
   game: z.unknown(),
+  images: z.record(z.string(), z.string()),
   save: z.string().optional(),
   sequence: z.number().int().nonnegative().default(0),
 });
 
-declare const __WAYFARER_ART__: string;
+
 function bytes(base64: string) {
   return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
 }
 
-// Never resolve URLs supplied by a game. Only the bundled sprites are allowed.
-async function unpackArt() {
-  const compressed = new Blob([bytes(__WAYFARER_ART__)]);
-  const stream = compressed.stream().pipeThrough(new DecompressionStream('gzip'));
-  const art: Record<string, string> = await new Response(stream).json();
-  const urls = new Map(Object.entries(art).map(([path, svg]) => [path, 'data:image/svg+xml,' + encodeURIComponent(svg)]));
-  return (path: string) => {
-    const url = urls.get(path);
-    if (!url) throw new Error(`Missing bundled artwork: ${path}`);
-    return url;
-  };
+// Values are always image data. No network requests or inline SVG markup.
+function resolve(images: Record<string,string>, path: string) {
+  if (!Object.hasOwn(images, path)) throw new Error('Missing artwork: ' + path);
+  return path.endsWith('.png') ? 'data:image/png;base64,' + images[path]
+    : 'data:image/svg+xml,' + encodeURIComponent(images[path]!);
 }
-let artwork: ReturnType<typeof unpackArt> | undefined;
+
+function gallery(input: unknown) {
+  const { images, credits } = z.object({
+    images: z.record(z.string(), z.string()),
+    credits: z.array(z.object({ path: z.string(), pack: z.string(), name: z.string(),
+      kind: z.string(), author: z.string(), license: z.string() })),
+  }).parse(input);
+  const grid = document.createElement('section');
+  grid.className = 'art-grid';
+  for (const credit of credits) {
+    const card = document.createElement('figure');
+    const image = document.createElement('img');
+    image.src = resolve(images, credit.path);
+    image.alt = credit.name;
+    const title = document.createElement('strong');
+    title.textContent = credit.pack + ' / ' + credit.name;
+    const subtitle = document.createElement('small');
+    subtitle.textContent = [credit.kind, credit.author, credit.license].join(' · ');
+    const path = document.createElement('code');
+    path.textContent = credit.path;
+    card.append(image, title, subtitle, path);
+    grid.append(card);
+  }
+  root.replaceChildren(grid);
+  connection.hidden = true;
+}
 
 const preview = document.getElementById('wayfarer-preview');
 const root = document.getElementById('app')!;
@@ -76,6 +96,7 @@ async function play(result?: CallToolResult) {
     // Multiple host results can arrive during the same outstanding checkpoint.
     await draining;
     if (generation !== current) return;
+    if (result?._meta?.gallery) return gallery(result._meta.gallery);
     const ids = result && handle.parse(checked(result));
     const capabilities = app.getHostCapabilities();
     const canSave = ids && capabilities?.serverTools;
@@ -85,12 +106,11 @@ async function play(result?: CallToolResult) {
     if (canSave) data = checked(await app.callServerTool({ name: 'load_playthrough', arguments: ids }));
     else if (preview?.textContent) data = JSON.parse(new TextDecoder().decode(bytes(preview.textContent)));
     if (!data) throw new Error('Request a new preview from your agent.');
-    const resolveAsset = await (artwork ??= unpackArt());
     if (generation !== current) return;
-    const { game, save, sequence } = snapshot.parse(data);
+    const { game, save, sequence, images } = snapshot.parse(data);
     const unmount = await mountPlayer(root, {
       game: loadGame(game),
-      resolveAsset,
+      resolveAsset: path => resolve(images, path),
       initialSave: save,
       onSave: canSave ? checkpoints(sequence, async (save, sequence) => {
         checked(await app.callServerTool({ name: 'save_playthrough', arguments: { ...ids, save, sequence } }));

@@ -29,3 +29,7 @@ Add `--dry-run` to preview changes. Use `npx wayfarer-mcp uninstall <app>` to re
 Use `npx -y wayfarer-mcp` for stdio or `npx -y wayfarer-mcp --http` for local Streamable HTTP on `http://127.0.0.1:3210/mcp`. The default data directory is `~/.wayfarer`. Keep the unauthenticated local endpoint private.
 
 [Installation guide](https://github.com/danielgerlag/adventure-platform/tree/main/mcp/plugins) · [Server options and examples](https://github.com/danielgerlag/adventure-platform/tree/main/mcp)
+
+## Art studio
+
+Try “Show me the noir and tropical docks, then let me pick a pack for my adventure.” Browse six bundled packs with `npx wayfarer-mcp art list`. [Artwork guide](https://github.com/danielgerlag/adventure-platform/blob/main/docs/artwork.md) covers community packs, PNG imports, scene composition, animated characters, offline generation and optional paid OpenAI Images.

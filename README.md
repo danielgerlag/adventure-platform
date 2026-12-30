@@ -35,7 +35,7 @@ Choose **Begin adventure**. Open **Inventory**, select **Bottled rain**, then cl
 - **The Glasshouse** is one room with a flower, a gate and a two-step puzzle. Try changing the winning action or the clue.
 - **Last Shift** spans four rooms on a space station. Write dialogue for PIP-9, repair the power or change the departure sequence.
 
-Your AI agent edits the story, objects and rules using built-in artwork. The player runs each move locally. In compatible MCP Apps hosts you can select an object for the agent and resume a saved playthrough. [Check what your app supports](docs/hosts.md).
+Your AI agent edits the story, objects and rules using [art packs, imported PNGs or generated artwork](docs/artwork.md). The player runs each move locally. In compatible MCP Apps hosts you can select an object for the agent and resume a saved playthrough. [Check what your app supports](docs/hosts.md).
 
 ## Develop with the engine
 

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -32,10 +33,16 @@ test('Streamable HTTP, restart recovery, single-use links and standalone preview
       if (!restart) {
         expect((await fetch(url, { method: 'POST', headers: { Origin: 'https://unrelated.example' } })).status).toBe(403);
         projectId = (await call('create_adventure', { templateId: 'glasshouse', title: 'Test </script> & 花' })).projectId;
+        const png = new PNG({ width: 16, height: 16 });
+        png.data.fill(255);
+        const imported = await call('import_artwork', { name: 'Rain', author: 'Test', license: 'CC0',
+          kind: 'icon', png: PNG.sync.write(png).toString('base64') });
+        await call('compose_scene', { projectId, baseRevision: 1, scene: 'garden', icons: [{ item: 'rain', path: imported.path }] });
+        await expect(call('generate_character', { provider: 'openai', prompt: 'Test' })).rejects.toThrow(/local stdio/);
         continue;
       }
-      expect((await call('list_adventures', {})).projects).toMatchObject([{ projectId, revision: 1 }]);
-      const ref = { projectId, revision: 1 };
+      expect((await call('list_adventures', {})).projects).toMatchObject([{ projectId, revision: 2 }]);
+      const ref = { projectId, revision: 2 };
       const { previewUrl } = await call('play_adventure', { ...ref, browserPreview: true });
       await page.goto(String(previewUrl));
       await expect(page.locator('#welcome-title')).toHaveText('Test </script> & 花');

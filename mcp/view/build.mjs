@@ -1,23 +1,14 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { art } from '../assets.mjs';
-import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const out = new URL('../../build/', import.meta.url);
-const source = new URL('../../public/', import.meta.url);
-
-// SVGs contain many repeated pixel shapes. Compress the whole kit once so
-// every room is available offline without a multi-megabyte tools response.
-const assets = await Promise.all(art.map(async name => [name, await readFile(new URL(name, source), 'utf8')]));
-const bundle = gzipSync(JSON.stringify(Object.fromEntries(assets))).toString('base64');
 const { output } = await build({
   root,
   configFile: false,
   publicDir: false,
-  define: { __WAYFARER_ART__: JSON.stringify(bundle) },
   plugins: [viteSingleFile()],
   build: {
     write: false,

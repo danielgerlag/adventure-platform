@@ -25,7 +25,7 @@ async function main(): Promise<void> {
       <header class="site-header">
         <a class="brand" href="./"><img src="./art/mark.svg" alt="" /><span>WAYFARER<small>ADVENTURE TOOLKIT</small></span></a>
         <nav aria-label="Main navigation"><a class="current" href="./">Playground</a><a href="./docs.html">Documentation <span aria-hidden="true">&#8599;</span></a></nav>
-        <span class="build-label"><span class="live-dot"></span> BROWSER NATIVE <span class="version">v0.1</span></span>
+        <span class="build-label"><span class="live-dot"></span> BROWSER NATIVE <span class="version">v0.2</span></span>
       </header>
       <main>
         <section class="hero">

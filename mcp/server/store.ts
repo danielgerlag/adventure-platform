@@ -1,3 +1,4 @@
+import { library } from '../art/library.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
@@ -12,6 +13,7 @@ export function openStore(directory: string) {
   const db = new DatabaseSync(join(directory, 'studio.sqlite'));
   db.exec(`
     PRAGMA busy_timeout = 5000;
+    CREATE TABLE IF NOT EXISTS artwork (owner TEXT, path TEXT, info TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (owner,path));
     CREATE TABLE IF NOT EXISTS revisions (
       owner TEXT, project TEXT, revision INTEGER, game TEXT NOT NULL,
       PRIMARY KEY (owner, project, revision)
@@ -71,5 +73,5 @@ export function projects(db: DatabaseSync, owner: string) {
     if (!result.changes) throw new Error('Conflicting save. Reload this playthrough.');
     return { sequence };
   }
-  return { list, read, commit, start, snapshot, checkpoint };
+  return { list, read, commit, start, snapshot, checkpoint, art: library(db, owner) };
 }

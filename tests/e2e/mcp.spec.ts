@@ -42,7 +42,19 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
     expect((await client.callTool({ name: 'edit_adventure', arguments: batch })).isError).toBe(true);
     const ref = { projectId, revision: 2 };
     expect((await call('test_adventure', { ...ref, steps: example.steps })).structuredContent).toMatchObject({ ending: 'end' });
-    const card = await call('play_adventure', ref);
+    const found = await call('search_artwork', { query: 'castle', kind: 'background' });
+    expect(found.structuredContent?.total).toBe(5);
+    const proposal = await call('preview_artwork', { paths: ['art/fantasy-v1-background-garden.svg'] });
+    const actor = await call('generate_character', { pack: 'fantasy', prompt: 'Scout' });
+    const prop = await call('generate_artwork', { pack: 'fantasy', kind: 'prop', prompt: 'Bloom' });
+    const themed = await call('restyle_adventure', { projectId, baseRevision: 2, style: 'comic', pack: 'fantasy',
+      character: actor.structuredContent!.path, steps: example.steps });
+    expect(themed.structuredContent?.revision).toBe(3);
+    const composed = await call('compose_scene', { projectId, baseRevision: 3, scene: 'garden',
+      props: [{ target: 'bloom', path: prop.structuredContent!.path }], steps: example.steps });
+    expect(composed.structuredContent?.revision).toBe(4);
+    const styled = { projectId, revision: 4 };
+    const card = await call('play_adventure', styled);
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(e.message));
     // Run the SDK host bridge in a parent document, forwarding requests to the real stdio server.
@@ -79,11 +91,14 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
       const appVersion = await host.ready;
       await host.present!(result);
       return appVersion;
-    }, { html: resource.text, result: card });
+    }, { html: resource.text, result: proposal });
     expect(appVersion).toBe(client.getServerVersion()?.version);
     const frame = page.frameLocator('iframe');
     const click = (name: string) => frame.getByRole('button', { name, exact: true }).click();
+    await expect(frame.locator('.art-grid img')).toHaveJSProperty('naturalWidth', 320);
+    await page.evaluate(result => (window as Window & { present?: (r: unknown) => Promise<void> }).present!(result), card);
     await click('Begin adventure');
+    await expect(frame.locator('#app')).toHaveAttribute('data-wayfarer-style', 'comic');
     await click('Select object');
     await click('Garden gate');
     await expect(page.locator('iframe')).toHaveAttribute('data-selection', 'gate');
@@ -93,7 +108,7 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
     await expect(frame.locator('#progress-count')).toHaveText('1 / 1');
     await expect(frame.locator('#autosave-status')).toHaveText('Saving…');
     await frame.locator('#app').screenshot({ path: info.outputPath('mcp.png') });
-    const resume = await call('play_adventure', { ...ref, playthroughId: card.structuredContent!.playthroughId });
+    const resume = await call('play_adventure', { ...styled, playthroughId: card.structuredContent!.playthroughId });
     await page.evaluate(result => (window as Window & { present?: (r: unknown) => Promise<void> }).present!(result), resume);
     await expect(frame.locator('#welcome[hidden]')).toHaveCount(0);
     acknowledge();
@@ -105,13 +120,18 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
     await expect(frame.locator('#ending')).toBeVisible();
     await expect(frame.locator('#autosave-status')).toHaveText('Progress saved');
     expect(errors).toEqual([]);
-    const output = await call('export_adventure', ref);
+    const output = await call('export_adventure', styled);
     const zip = unzipSync(await readFile(String(output.structuredContent!.archivePath)));
     const catalog = parse(strFromU8(zip['games/catalog.yaml']!));
     expect(catalog).toHaveLength(1);
-    expect(loadGame(parse(strFromU8(zip[catalog[0].path]!))).version).toBe(2);
+    expect(loadGame(parse(strFromU8(zip[catalog[0].path]!))).version).toBe(4);
     expect(zip['index.html']).toBeDefined();
-    expect(zip['art/garden.svg']).toBeDefined();
+    expect(zip['art/fantasy-v1-background-garden.svg']).toBeDefined();
+    expect(zip['art/mark.svg']).toBeDefined();
+    expect(zip['art/garden.svg']).toBeUndefined();
+    expect(strFromU8(zip['art/credits.json']!)).toContain('fantasy');
+    const original = await call('inspect_adventure', { ...ref, full: true });
+    expect(original.structuredContent?.game).toMatchObject({ scenes: { garden: { background: 'art/garden.svg' } } });
     expect(zip['games/glasshouse/game.yaml']).toBeUndefined();
     // Run the exported site with only its ZIP contents available.
     const types: Record<string, string> = {
@@ -132,8 +152,8 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
     await page.getByRole('link', { name: 'Play a game' }).click();
     await expect(page.locator('#game-title')).toHaveText('The Listening Gate');
     expect(errors).toEqual([]);
-    const restored = await call('restore_adventure', { projectId, revision: 1, baseRevision: 2 });
-    expect(restored.structuredContent?.revision).toBe(3);
+    const restored = await call('restore_adventure', { projectId, revision: 1, baseRevision: 4 });
+    expect(restored.structuredContent?.revision).toBe(5);
   } finally {
     await client.close();
   }
