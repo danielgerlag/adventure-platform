@@ -141,6 +141,7 @@ function nativePlugin(app, root, remove, dryRun) {
     : [['marketplace', 'add', root], [claude ? 'install' : 'add', pluginId]];
   if (dryRun) {
     for (const args of commands) console.log(command + ' plugin ' + args.join(' '));
+    if (claude && !remove) console.log('For an existing user install: claude plugin update ' + pluginId + ' --scope user');
     return;
   }
   let listed;
@@ -154,12 +155,14 @@ function nativePlugin(app, root, remove, dryRun) {
     throw new Error('A different ' + marketplace + ' marketplace already exists. Resolve it in ' + command + ' first.');
   if (remove && !existing) return () => {};
   if (existing && !remove) commands.shift();
-  if (remove) {
-    // An earlier attempt may have removed the plugin but not its marketplace.
+  if (remove || (existing && claude)) {
     const list = JSON.parse(run(['list', '--json'], true));
     const installed = claude ? list.some(item => item.id === pluginId && item.scope === 'user')
       : list.installed.some(item => item.pluginId === pluginId);
-    if (!installed) commands.shift();
+    // A previous uninstall may have removed only the plugin. Claude's install
+    // command also succeeds without refreshing an already installed version.
+    if (remove && !installed) commands.shift();
+    if (!remove && installed) commands[0] = ['update', pluginId, '--scope', 'user'];
   }
   return () => { for (const args of commands) run(args); };
 }

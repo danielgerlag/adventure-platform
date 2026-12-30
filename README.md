@@ -6,17 +6,14 @@ The TypeScript engine has no knowledge of either game's characters, items, puzzl
 
 ## Create games in chat
 
-Use Node.js 24 to build the local installer. Choose the command for your app.
+With Node.js 24 installed, run the [Wayfarer CLI](https://www.npmjs.com/package/wayfarer-mcp) command for your app.
 
 ```sh
-npm ci
-npm run build:plugins
-
-npm run mcp -- install claude-desktop
-npm run mcp -- install claude-code
-npm run mcp -- install chatgpt
-npm run mcp -- install antigravity
-npm run mcp -- install codex
+npx wayfarer-mcp install claude-desktop
+npx wayfarer-mcp install claude-code
+npx wayfarer-mcp install chatgpt
+npx wayfarer-mcp install antigravity
+npx wayfarer-mcp install codex
 ```
 
 ChatGPT desktop requires a final install in Plugins. Web clients use a hosted MCP endpoint. Add `--dry-run` to preview changes, or replace `install` with `uninstall` to remove the integration and keep your games.
