@@ -26,6 +26,7 @@ try {
     'package.json', 'README.md', 'LICENSE', 'lib/index.js', 'lib/index.d.ts',
     'dist/index.html', 'dist/docs.html', 'dist/games/catalog.yaml',
     'dist/games/last-shift/game.yaml', 'dist/games/glasshouse/game.yaml',
+    'dist/games/last-light/game.yaml', 'dist/art/lantern.png', 'dist/art/winding-key.svg',
     'dist/licenses/wayfarer-MIT.txt', 'dist/licenses/zod-MIT.txt', 'dist/licenses/yaml-ISC.txt',
   ]) assert.ok(paths.has(required), `Missing packed file: ${required}`);
   for (const path of paths)

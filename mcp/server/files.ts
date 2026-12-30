@@ -10,13 +10,17 @@ import { loadGame, type Game } from '../../src/index.js';
 const site = fileURLToPath(new URL('./site/', import.meta.url));
 export const player = readFileSync(new URL('./player.html', import.meta.url), 'utf8');
 const template = (name: string) => loadGame(parse(readFileSync(join(site, 'games', name, 'game.yaml'), 'utf8')));
-export const templates = { glasshouse: template('glasshouse'), 'last-shift': template('last-shift') };
-export const kits = { ...templates.glasshouse.scenes, ...templates['last-shift'].scenes };
+export const templates = { 'last-light': template('last-light'), glasshouse: template('glasshouse'), 'last-shift': template('last-shift') };
+export const kits = { ...templates['last-light'].scenes, ...templates.glasshouse.scenes, ...templates['last-shift'].scenes };
 export const slots = Object.fromEntries(Object.entries(kits).map(([id, scene]) => [id, Object.keys(scene.objects)]));
-export const assets = readdirSync(join(site, 'art')).filter(name => name.endsWith('.svg')).map(name => 'art/' + name);
+export const assets = readdirSync(join(site, 'art')).filter(name => name.endsWith('.svg') || name === 'lantern.png').map(name => 'art/' + name);
 
 export function image(art: Library, path: string): Image {
   if (!assets.includes(path)) return art.read(path);
+  if (path === 'art/lantern.png') return {
+    ...standard, author: 'OpenAI image generation', license: 'AI-generated example', name: 'Lantern room',
+    pack: 'original', kind: 'background', tags: 'lighthouse', path, data: readFileSync(join(site, path), 'base64'),
+  };
   const name = path.slice(4, -4);
   const kind = name.endsWith('-front') ? 'foreground' : Object.hasOwn(kits, name) ? 'background'
     : ['gardener', 'mara'].includes(name) ? 'character' : ['bloom', 'pip'].includes(name) ? 'prop' : 'icon';

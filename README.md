@@ -32,10 +32,17 @@ Choose **Begin adventure**. Open **Inventory**, select **Bottled rain**, then cl
 
 ## Choose a starting point
 
+- **The Last Light** is a moonlit lighthouse mystery with a host-generated backdrop. [Play or adapt the example](docs/examples.md).
 - **The Glasshouse** is one room with a flower, a gate and a two-step puzzle. Try changing the winning action or the clue.
 - **Last Shift** spans four rooms on a space station. Write dialogue for PIP-9, repair the power or change the departure sequence.
 
 Your AI agent edits the story, objects and rules using [art packs, imported PNGs or generated artwork](docs/artwork.md). The player runs each move locally. In compatible MCP Apps hosts you can select an object for the agent and resume a saved playthrough. [Check what your app supports](docs/hosts.md).
+
+### Make original artwork in chat
+
+> Use your own image tool to make two moonlit lighthouse backgrounds. Show both in Wayfarer Artwork Studio and let me approve one before you change the room.
+
+No separate API key is needed for native host generation. Image access and file sharing depend on the host. Drop a saved image into Studio if automatic handoff is unavailable, or use local variations. See the [artwork guide](https://github.com/danielgerlag/adventure-platform/blob/main/docs/artwork.md).
 
 ## Develop with the engine
 

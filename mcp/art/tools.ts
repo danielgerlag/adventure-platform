@@ -1,3 +1,4 @@
+import { hostFile, downloadPNG } from './host-file.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerAppTool } from '@modelcontextprotocol/ext-apps/server';
 import { z } from 'zod';
@@ -5,7 +6,9 @@ import { validateDraft, runWalkthrough, walkthroughSchema } from '../../src/auth
 import { styleSchema, type Game } from '../../src/engine/model.js';
 import { checkAssets, image } from '../server/files.js';
 import type { projects } from '../server/store.js';
-import { generate, normalize } from './generate.js';
+import { hostResult, registerDirector } from './director.js';
+import { ingest, sourceFields } from './ingest.js';
+import { generate } from './generate.js';
 import { builtin, kinds, payload, rooms, standard, type Kind } from './library.js';
 import { draw, packs } from './packs.js';
 
@@ -18,8 +21,10 @@ const pack = z.enum(packs);
 const kind = z.enum(kinds);
 const generation = {
   prompt: z.string().trim().min(1).max(1600), pack: pack.default('fantasy'),
-  style: z.string().min(1).max(300).default('classic pixel art'),
-  provider: z.enum(['local', 'openai']).default('local'),
+  style: z.string().min(1).max(300).optional(),
+  projectId: z.uuid().optional(), revision: z.int().positive().optional(), scene: label.optional(),
+  variations: z.int().min(1).max(4).optional().describe('Number of host briefs.'),
+  provider: z.enum(['host', 'library', 'local', 'openai']).optional(),
 };
 function result(data: Record<string, unknown>) {
   return { structuredContent: data, content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
@@ -47,6 +52,7 @@ function dress(game: Game, theme: string) {
 }
 
 export function registerArtwork(server: McpServer, store: ReturnType<typeof projects>, uri: string, local: boolean) {
+  registerDirector(server, store, local, image);
   const { art } = store;
   function asset(id: string, type: Kind) {
     if (image(art, id).kind !== type) throw new Error('Expected ' + type + ' artwork.');
@@ -65,25 +71,45 @@ export function registerArtwork(server: McpServer, store: ReturnType<typeof proj
     annotations: read,
   }, input => result({ packs: art.list(), ...art.search(input.query, input.kind, input.pack, input.offset) }));
   registerAppTool(server, 'preview_artwork', {
-    description: 'Show up to 12 artwork paths as a contact sheet in chat.',
-    inputSchema: { paths: z.array(path).min(1).max(12) }, annotations: read, _meta: { ui: { resourceUri: uri } },
-  }, ({ paths }) => {
+    description: 'Open Artwork Studio to compare, import and regenerate art. Include projectId and revision for in-scene preview and approval.',
+    inputSchema: { paths: z.array(path).max(12).default([]), projectId: z.uuid().optional(), revision: z.int().positive().optional() }, annotations: read, _meta: { ui: { resourceUri: uri } },
+  }, ({ paths, projectId, revision }) => {
+    if (Boolean(projectId) !== Boolean(revision)) throw new Error('Supply both projectId and revision.');
+    let studio;
+    if (projectId && revision) {
+      const game = store.read({projectId, revision});
+      studio = {projectId, revision, game, images: checkAssets(game, art).images,
+        lockedCharacter: store.direction(projectId).lockedCharacter};
+    }
+    if (!paths.length) paths.push(studio?.game.scenes[studio.game.start]?.background ?? builtin('fantasy', 'background', 0).path);
     const gallery = payload(paths.map(id => image(art,id)));
-    return { ...result({ assets: gallery.credits }), _meta: { gallery } };
+    return { ...result({ assets: gallery.credits }), _meta: { gallery, studio } };
   });
   server.registerTool('import_artwork', {
-    description: 'Import a user-supplied PNG as raw base64 with credit. Never pass file paths or URLs.',
-    inputSchema: { name: label, kind, png: z.string().max(12_000_000), author: label, license: label }, annotations: write,
-  }, ({ png, ...info }) => result(art.save({ ...info, tags: '', pack: 'imports', version: '1.0.0' }, normalize(png, info.kind))));
+    description: 'Save a credited PNG to the personal library. Use a host-authorized file attachment, raw base64 png or a local inboxFile basename. Never invent file references.',
+    inputSchema: { name: label, kind, ...sourceFields, file: hostFile.optional(), author: label, license: label },
+    annotations: { ...write, openWorldHint: true }, _meta: { 'openai/fileParams': ['file'] },
+  }, async ({ name, kind, author, license, file, ...source }) => {
+    if (file) {
+      if (source.png !== undefined || source.inboxFile !== undefined) throw new Error('Supply only one image source.');
+      source.png = await downloadPNG(file);
+    }
+    return result(art.save({ name, kind, author, license, tags: '', pack: 'imports', version: '1.0.0' },
+      ingest(source, kind, local)));
+  });
   async function create(input: z.infer<z.ZodObject<typeof generation>>, type: Kind, variant: number) {
+    // Preserve the path-returning contract for legacy, project-less calls.
+    const provider = input.provider ?? (input.projectId ? 'host' : 'local');
+    if (provider === 'host') return hostResult(store, local, { ...input, kind: type }, image);
+    if (provider === 'library') return result({ provider, ...art.search(input.prompt, type) });
     const ai = input.provider === 'openai';
     if (ai && !local) throw new Error('Paid generation is available only on local stdio servers.');
-    const style = input.pack + ', ' + input.style;
+    const style = input.pack + ', ' + (input.style ?? 'classic pixel art');
     const data = ai ? await generate(input.prompt, type, style) : draw(input.pack, type, variant, input.prompt + style);
     return result(art.save({ ...standard, name: input.prompt.slice(0,100), tags: style.slice(0,160),
       kind: type, pack: 'generated', ...(ai ? { author: 'OpenAI Images', license: 'Check provider terms before distribution' } : {}) }, data, ai));
   }
-  const paid = 'Local uses the prompt as a deterministic seed. Only on explicit user request, provider openai sends the prompt and style externally and incurs cost.';
+  const paid = 'With projectId and revision, default host returns prompts for the host to generate and import. Library searches by keywords. Without a project, default local uses the prompt as a deterministic seed. Only on explicit user request, provider openai sends the prompt and style externally and incurs cost.';
   server.registerTool('generate_artwork', {
     description: 'Generate an image. Room variants 0–4 match garden, dock, maintenance, concourse and observatory. ' + paid,
     inputSchema: { ...generation, kind, variant: z.int().min(0).max(5).default(0) },
@@ -103,7 +129,10 @@ export function registerArtwork(server: McpServer, store: ReturnType<typeof proj
     const draft = store.read({projectId: input.projectId, revision: input.baseRevision});
     if (!input.style && !input.pack && !input.character) throw new Error('Choose a style, pack or character.');
     if (input.style) draft.style = input.style;
-    if (input.pack) dress(draft, input.pack);
+    if (input.pack) {
+      dress(draft, input.pack);
+      draft.player.sprite = store.direction(input.projectId).lockedCharacter ?? draft.player.sprite;
+    }
     if (input.character) draft.player.sprite = asset(input.character, 'character');
     return commit(input, draft);
   });

@@ -1,3 +1,4 @@
+import { ensureInbox } from '../art/ingest.js';
 import { artCommand } from '../art/cli.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { homedir } from 'node:os';
@@ -24,6 +25,7 @@ if (process.argv[2] === 'art') {
   });
 } else {
   if (process.argv.length > 2) throw new Error('Usage: wayfarer-mcp [--http]');
+  ensureInbox();
   const store = projects(db, 'local');
   const server = studio(store, localExport(directory, store.art), true);
   server.server.onclose = () => db.close();

@@ -1,6 +1,7 @@
 import { PNG } from 'pngjs';
+import { matchPalette, prepare, type Processing } from './process.js';
 
-const maxPNG = 8 * 1024 * 1024;
+export const maxPNG = 8 * 1024 * 1024;
 const maxResponse = 12 * 1024 * 1024;
 const briefs = {
   background: 'A wide 16:10 point-and-click room viewed straight on. Clear walkable floor across the bottom quarter. No people.',
@@ -86,20 +87,24 @@ function animate(src: PNG) {
   return sheet;
 }
 
-export function normalize(base64: string, kind: string): string {
+export function normalize(base64: string, kind: string, options: Processing = {}): string {
   checkKind(kind);
-  const input = decode(base64);
-  const image = kind === 'character' ? animate(input)
+  const input = prepare(decode(base64), options);
+  if (options.spriteSheet && (kind !== 'character' || input.width % 5 !== 0))
+    throw new Error('A character sprite sheet needs five equal-width frames.');
+  const image = options.spriteSheet ? resize(input, 100, 36, false)
+    : kind === 'character' ? animate(input)
     : kind === 'icon' ? resize(input, 24, 24, true)
     : kind === 'prop' ? resize(input, 64, 64, true)
     : resize(input, 320, 200, false);
   if (kind === 'foreground' && !image.data.some((v, i) => i % 4 === 3 && v < 128))
     throw new Error('Foreground needs transparency to keep the room visible.');
+  if (options.palette) matchPalette(image, options.palette);
   return PNG.sync.write(image).toString('base64');
 }
 
-async function imageData(response: Response) {
-  if (!response.ok || !response.body || Number(response.headers.get('content-length')) > maxResponse) {
+export async function readBounded(response: Response, limit: number) {
+  if (!response.ok || !response.body || Number(response.headers.get('content-length')) > limit) {
     await response.body?.cancel();
     throw new Error();
   }
@@ -110,13 +115,17 @@ async function imageData(response: Response) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > maxResponse) {
+    if (size > limit) {
       await reader.cancel();
       throw new Error();
     }
     chunks.push(value);
   }
-  const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))?.data?.[0]?.b64_json;
+  return Buffer.concat(chunks);
+}
+
+async function imageData(response: Response) {
+  const value = JSON.parse((await readBounded(response, maxResponse)).toString('utf8'))?.data?.[0]?.b64_json;
   if (typeof value !== 'string') throw new Error();
   return value;
 }

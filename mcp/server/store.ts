@@ -5,6 +5,10 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Adventure, loadGame, type Game } from '../../src/index.js';
 
+export type Direction = {
+  style?: string; palette?: string; lighting?: string; perspective?: string;
+  architecture?: string; character?: string; references?: string[]; lockedCharacter?: string;
+};
 export type Ref = { projectId: string; revision: number };
 export type Play = Ref & { playthroughId: string };
 
@@ -14,6 +18,9 @@ export function openStore(directory: string) {
   db.exec(`
     PRAGMA busy_timeout = 5000;
     CREATE TABLE IF NOT EXISTS artwork (owner TEXT, path TEXT, info TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (owner,path));
+    CREATE TABLE IF NOT EXISTS directions (
+      owner TEXT, project TEXT, document TEXT NOT NULL, PRIMARY KEY (owner, project)
+    );
     CREATE TABLE IF NOT EXISTS revisions (
       owner TEXT, project TEXT, revision INTEGER, game TEXT NOT NULL,
       PRIMARY KEY (owner, project, revision)
@@ -35,14 +42,36 @@ export function projects(db: DatabaseSync, owner: string) {
     if (!row) throw new Error('Unknown project or revision.');
     return loadGame(JSON.parse(String(row.game)));
   }
+  function direction(projectId: string): Direction {
+    const row = db.prepare('SELECT document FROM directions WHERE owner=? AND project=?').get(owner, projectId);
+    return row ? JSON.parse(String(row.document)) : {};
+  }
+  // Art notes belong to the project across revisions. Merge only supplied fields
+  // inside SQLite so concurrent edits to unrelated fields survive. Null clears a field.
+  function direct({projectId, revision}: Ref, changes: { [K in keyof Direction]?: Direction[K] | null }) {
+    const patch = JSON.stringify(changes);
+    const result = db.prepare(`INSERT INTO directions SELECT ?,?,json_patch('{}',?)
+      WHERE (SELECT max(revision) FROM revisions WHERE owner=? AND project=?)=?
+      ON CONFLICT(owner,project) DO UPDATE SET document=json_patch(document,?)`)
+      .run(owner, projectId, patch, owner, projectId, revision, patch);
+    if (!result.changes) throw new Error('Stale revision. Inspect the latest revision before directing artwork.');
+    return direction(projectId);
+  }
   function commit(projectId: string, base: number, game: Game): Ref {
     const revision = base + 1;
     const source = JSON.stringify({ ...game, version: revision });
     if (Buffer.byteLength(source) > 384_000) throw new Error('Game exceeds the 384 KB project limit.');
     const result = db.prepare(`INSERT INTO revisions SELECT ?,?,?,?
-      WHERE COALESCE((SELECT max(revision) FROM revisions WHERE owner=? AND project=?),0)=?`)
-      .run(owner, projectId, revision, source, owner, projectId, base);
-    if (!result.changes) throw new Error('Stale baseRevision. Inspect the latest revision before editing.');
+      WHERE COALESCE((SELECT max(revision) FROM revisions WHERE owner=? AND project=?),0)=?
+      AND NOT EXISTS (SELECT 1 FROM directions WHERE owner=? AND project=?
+        AND json_extract(document,'$.lockedCharacter') <> ?)`)
+      .run(owner, projectId, revision, source, owner, projectId, base, owner, projectId, game.player.sprite);
+    if (!result.changes) {
+      const lock = direction(projectId).lockedCharacter;
+      if (lock && lock !== game.player.sprite)
+        throw new Error('Player appearance is locked. To replace it, first unlock with direct_artwork lockedCharacter=null.');
+      throw new Error('Stale baseRevision. Inspect the latest revision before editing.');
+    }
     return { projectId, revision };
   }
   function list() {
@@ -73,5 +102,5 @@ export function projects(db: DatabaseSync, owner: string) {
     if (!result.changes) throw new Error('Conflicting save. Reload this playthrough.');
     return { sequence };
   }
-  return { list, read, commit, start, snapshot, checkpoint, art: library(db, owner) };
+  return { list, read, direction, direct, commit, start, snapshot, checkpoint, art: library(db, owner) };
 }

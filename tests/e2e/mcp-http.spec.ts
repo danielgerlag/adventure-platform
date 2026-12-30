@@ -33,6 +33,11 @@ test('Streamable HTTP, restart recovery, single-use links and standalone preview
       if (!restart) {
         expect((await fetch(url, { method: 'POST', headers: { Origin: 'https://unrelated.example' } })).status).toBe(403);
         projectId = (await call('create_adventure', { templateId: 'glasshouse', title: 'Test </script> & 花' })).projectId;
+        const brief = await call('generate_artwork', {projectId, revision: 1, prompt: 'Dusk', kind: 'background'});
+        expect(brief.status).toBe('awaiting_image');
+        expect(brief.handoff).not.toHaveProperty('inbox');
+        await expect(call('import_artwork', {name:'Rain', author:'Test', license:'CC0',
+          kind:'icon', inboxFile:'rain.png'})).rejects.toThrow(/local stdio/);
         const png = new PNG({ width: 16, height: 16 });
         png.data.fill(255);
         const imported = await call('import_artwork', { name: 'Rain', author: 'Test', license: 'CC0',

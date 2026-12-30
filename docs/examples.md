@@ -1,5 +1,13 @@
 # Use the examples
 
+## Play The Last Light
+
+Choose **The Last Light** in the playground or ask your assistant to “Create a Wayfarer game from last-light and let me play without spoilers.” A ship is approaching the reef. Find out why the beam has stopped turning.
+
+The [game definition](https://github.com/danielgerlag/adventure-platform/blob/main/public/games/last-light/game.yaml) uses one illustration generated in the host, imported through Wayfarer’s PNG inbox and normalized to 320 × 200. The wheel, telescope and doorway are painted into the background. Their interactive bounds follow those positions. The winding key is a separate inventory icon.
+
+To try a variation, ask for a dawn version using `art/lantern.png` as a reference in `direct_artwork`. Keep the floor clear. Check all four hotspots in Artwork Studio before applying the new image.
+
 ## Start with an independent game
 
 Choose **The Glasshouse** in the playground. Its complete definition is `public/games/glasshouse/game.yaml`.
