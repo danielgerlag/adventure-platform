@@ -22,6 +22,13 @@ export async function loadImages(game: Game, resolveAsset: (path: string) => str
   return images;
 }
 
+// Keep authored positions, motion, hit targets and save coordinates in game units.
+// Higher resolution source art benefits from a larger backing buffer.
+export function renderScale(game: Game): number {
+  if (!game.style || game.style === 'classic' || game.style === 'dark') return 1;
+  return game.resolution[0] <= 480 && game.resolution[1] <= 300 ? 2 : 1;
+}
+
 export class SceneRenderer {
   readonly #context: CanvasRenderingContext2D;
   readonly #game: Game;
@@ -39,8 +46,10 @@ export class SceneRenderer {
   constructor(canvas: HTMLCanvasElement, game: Game, world: World, images: Map<string, HTMLImageElement>) {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Your browser does not support a 2D canvas.');
-    canvas.width = game.resolution[0];
-    canvas.height = game.resolution[1];
+    const scale = renderScale(game);
+    canvas.width = game.resolution[0] * scale;
+    canvas.height = game.resolution[1] * scale;
+    context.scale(scale, scale);
     this.#context = context;
     this.#game = game;
     this.#images = images;
@@ -102,10 +111,11 @@ export class SceneRenderer {
   // current scene in memory, even if the adventure contains hundreds of rooms.
   private layer(src: string): HTMLCanvasElement {
     const layer = document.createElement('canvas');
-    [layer.width, layer.height] = this.#game.resolution;
+    layer.width = this.#context.canvas.width;
+    layer.height = this.#context.canvas.height;
     const context = layer.getContext('2d');
     if (!context) throw new Error('Could not draw the scene layer.');
-    context.imageSmoothingEnabled = false;
+    context.imageSmoothingEnabled = this.#game.style === 'storybook' || this.#game.style === 'modern';
     context.drawImage(this.image(src), 0, 0, layer.width, layer.height);
     return layer;
   }
@@ -147,7 +157,7 @@ export class SceneRenderer {
     if (!scene) return;
     const ctx = this.#context;
     const [width, height] = this.#game.resolution;
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = this.#game.style === 'storybook' || this.#game.style === 'modern';
     ctx.clearRect(0, 0, width, height);
     if (this.#layers?.scene !== this.#world.scene) {
       this.#layers = {
@@ -156,7 +166,7 @@ export class SceneRenderer {
         foreground: scene.foreground ? this.layer(scene.foreground) : undefined,
       };
     }
-    ctx.drawImage(this.#layers.background, 0, 0);
+    ctx.drawImage(this.#layers.background, 0, 0, width, height);
     for (const light of scene.lights) {
       if (!matches(light.when, this.#world)) continue;
       ctx.globalAlpha = this.#reducedMotion.matches ? 0.6 : 0.5 + Math.sin(time / light.period * Math.PI * 2) * 0.25;
@@ -194,6 +204,6 @@ export class SceneRenderer {
     );
     ctx.restore();
     drawObjects(true);
-    if (this.#layers.foreground) ctx.drawImage(this.#layers.foreground, 0, 0);
+    if (this.#layers.foreground) ctx.drawImage(this.#layers.foreground, 0, 0, width, height);
   }
 }

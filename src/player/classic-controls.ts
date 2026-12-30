@@ -1,4 +1,4 @@
-import type { Verb } from '../engine/model';
+import type { Game, Verb } from '../engine/model';
 
 export const classicActions: { verb: Exclude<Verb, 'use'>; label: string; shortcut: string }[] = [
   { verb: 'walk', label: 'Walk', shortcut: 'W' },
@@ -32,12 +32,23 @@ const glyphs = {
 export type ControlIcon = keyof typeof glyphs;
 export interface ControlArt { src: string; cursor: string }
 
-export function imageCursor(image: HTMLImageElement): string {
+// Cursor images live outside the DOM and do not inherit CSS filters.
+export const cursorFilters = {
+  classic: 'none',
+  deluxe: 'saturate(1.35) contrast(1.1)',
+  storybook: 'sepia(.46) saturate(1.3)',
+  comic: 'saturate(1.7) contrast(1.35)',
+  dark: 'grayscale(.68) brightness(1.15)',
+  modern: 'hue-rotate(140deg) saturate(.9)',
+} satisfies Record<NonNullable<Game['style']>, string>;
+
+export function imageCursor(image: HTMLImageElement, style: Game['style'] = 'classic'): string {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 48;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Could not create adventure cursors.');
-  context.imageSmoothingEnabled = false;
+  context.imageSmoothingEnabled = style === 'storybook' || style === 'modern';
+  context.filter = cursorFilters[style];
   const scale = 44 / Math.max(image.naturalWidth, image.naturalHeight);
   const width = Math.round(image.naturalWidth * scale);
   const height = Math.round(image.naturalHeight * scale);
@@ -45,22 +56,26 @@ export function imageCursor(image: HTMLImageElement): string {
   return `url("${canvas.toDataURL('image/png')}") 24 24, auto`;
 }
 
-async function loadIcon(name: ControlIcon): Promise<ControlArt> {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-1 -1 26 26" shape-rendering="crispEdges"><g stroke="#182936" stroke-width=".7" stroke-linejoin="miter">${glyphs[name]}</g></svg>`;
-  const src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+export function controlSvg(name: ControlIcon, style: Game['style'] = 'classic'): string {
+  const smooth = style === 'storybook' || style === 'modern';
+  const outline = style === 'comic' ? 1.2 : .7;
+  const size = smooth ? 48 : 24;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="-1 -1 26 26" shape-rendering="${smooth ? 'geometricPrecision' : 'crispEdges'}"><g stroke="#182936" stroke-width="${outline}" stroke-linejoin="${smooth ? 'round' : 'miter'}">${glyphs[name]}</g></svg>`;
+}
+
+async function loadIcon(name: ControlIcon, style: Game['style']): Promise<ControlArt> {
+  const src = `data:image/svg+xml,${encodeURIComponent(controlSvg(name, style))}`;
   const image = new Image();
   await new Promise<void>((resolve, reject) => {
     image.onload = () => resolve();
     image.onerror = () => reject(new Error(`Could not load the ${name} control icon.`));
     image.src = src;
   });
-  return { src, cursor: imageCursor(image) };
+  return { src, cursor: imageCursor(image, style) };
 }
 
-export async function loadControlArt(): Promise<Record<ControlIcon, ControlArt>> {
-  const [walk, look, interact, talk, smell, taste, inventory, settings, empty] = await Promise.all([
-    loadIcon('walk'), loadIcon('look'), loadIcon('interact'), loadIcon('talk'),
-    loadIcon('smell'), loadIcon('taste'), loadIcon('inventory'), loadIcon('settings'), loadIcon('empty'),
-  ]);
-  return { walk, look, interact, talk, smell, taste, inventory, settings, empty };
+export async function loadControlArt(style?: Game['style']): Promise<Record<ControlIcon, ControlArt>> {
+  const names = Object.keys(glyphs) as ControlIcon[];
+  const entries = await Promise.all(names.map(async name => [name, await loadIcon(name, style)] as const));
+  return Object.fromEntries(entries) as Record<ControlIcon, ControlArt>;
 }

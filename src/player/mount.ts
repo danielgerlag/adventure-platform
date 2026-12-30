@@ -5,8 +5,9 @@ import { loadImages, SceneRenderer } from './renderer';
 import { Soundscape } from './audio';
 import { backupLimit, prepareBackup } from './backup';
 import { CutscenePlayer } from './cutscenes';
-import { classicActions, imageCursor, loadControlArt, type ControlIcon } from './classic-controls';
+import { classicActions, cursorFilters, imageCursor, loadControlArt, type ControlIcon } from './classic-controls';
 import '../style.css';
+import './themes.css';
 
 export interface PlayerOptions {
   game: Game;
@@ -34,6 +35,8 @@ export async function mountPlayer(root: HTMLElement, options: PlayerOptions): Pr
     lifecycle.abort();
     mounts.delete(root);
     root.classList.remove('embedded-player');
+    delete root.dataset.wayfarerStyle;
+    root.style.removeProperty('--wayfarer-icon-filter');
     root.replaceChildren();
     return pendingWrites();
   }
@@ -42,7 +45,7 @@ export async function mountPlayer(root: HTMLElement, options: PlayerOptions): Pr
     if (!event.persisted) dispose();
   }, { signal: lifecycle.signal });
   try {
-    const [images, controls] = await Promise.all([loadImages(options.game, options.resolveAsset), loadControlArt()]);
+    const [images, controls] = await Promise.all([loadImages(options.game, options.resolveAsset), loadControlArt(options.game.style)]);
     if (!lifecycle.signal.aborted) pendingWrites = initialize(root, options, images, controls, lifecycle.signal);
   } catch (error) {
     if (lifecycle.signal.aborted) return dispose;
@@ -61,6 +64,10 @@ function initialize(
 ): () => Promise<void> {
   const requireElement = elementsIn(root);
   root.classList.toggle('embedded-player', !playground);
+  if (game.style && game.style !== 'classic') {
+    root.dataset.wayfarerStyle = game.style;
+    root.style.setProperty('--wayfarer-icon-filter', cursorFilters[game.style]);
+  }
   function imageSource(src: string): string {
     const image = images.get(src);
     if (!image) throw new Error(`Artwork was not loaded: ${src}`);
@@ -70,7 +77,7 @@ function initialize(
   for (const [id, item] of Object.entries(game.items)) {
     const image = images.get(item.icon);
     if (!image) throw new Error(`Inventory artwork was not loaded: ${item.icon}`);
-    itemCursors.set(id, imageCursor(image));
+    itemCursors.set(id, imageCursor(image, game.style));
   }
   function controlImage(name: ControlIcon): HTMLImageElement {
     const image = element('img', 'pixel-icon');
