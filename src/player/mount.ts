@@ -3,6 +3,7 @@ import { Adventure, matches, type Effect, type RuleTrace, type World } from '../
 import { button, describeError, element, elementsIn, icon } from './dom';
 import { loadImages, SceneRenderer } from './renderer';
 import { Soundscape } from './audio';
+import { backupLimit, prepareBackup } from './backup';
 import { CutscenePlayer } from './cutscenes';
 import { classicActions, imageCursor, loadControlArt, type ControlIcon } from './classic-controls';
 import '../style.css';
@@ -566,15 +567,31 @@ function initialize(
       verb = 'walk';
       notify('Game restored.');
     }); });
-    requireElement('button', 'export-button').addEventListener('click', () => {
-      if (!started || busy) return;
-      const url = URL.createObjectURL(new Blob([adventure.save()], { type: 'application/json' }));
+    function downloadSave(serialized: string): void {
+      const url = URL.createObjectURL(new Blob([serialized], { type: 'application/json' }));
       const link = element('a');
       link.href = url;
       link.download = `${game.id}-save.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       notify('Save exported. Keep the file to continue on another browser.');
+    }
+    requireElement('button', 'export-button').addEventListener('click', () => {
+      if (!started || busy) return;
+      const backup = prepareBackup(adventure.save());
+      if (!backup) {
+        notify('Cannot export this save. Game progress alone exceeds the 256 KB import limit, even without the journal.', true);
+        return;
+      }
+      if (!backup.omitted) return downloadSave(backup.serialized);
+      const entries = backup.omitted === 1 ? 'oldest journal entry' : `${backup.omitted} oldest journal entries`;
+      const content = element('div');
+      content.append(element('p', '', `To fit the 256 KB import limit, this copy will omit the ${entries}. Your game progress, live journal and browser saves will stay unchanged.`));
+      content.append(button('Download smaller backup', 'primary-button', () => {
+        modal.close();
+        downloadSave(backup.serialized);
+      }));
+      showModal('Save exceeds 256 KB', content);
     });
     const fileInput = requireElement('input', 'import-file');
     requireElement('button', 'import-button').addEventListener('click', () => {
@@ -585,7 +602,7 @@ function initialize(
       if (!file) return;
       void run(async () => {
         try {
-          if (file.size > 256_000) throw new Error('Save file is too large (maximum 256 KB).');
+          if (file.size > backupLimit) throw new Error('Save file is too large (maximum 256 KB).');
           adventure.restore(await file.text());
           selectedItem = null;
           verb = 'walk';
