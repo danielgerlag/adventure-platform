@@ -84,12 +84,39 @@ Creating the temporary token, adding the secret, and configuring the trusted pub
 
 ## Publish the Wayfarer CLI separately
 
-The CLI package is `wayfarer-mcp`. Its version comes from the root manifest. After CI passes on main, run **Publish Wayfarer CLI** from GitHub Actions with the exact stable version, or use the following command for version 0.1.0.
+The CLI package is `wayfarer-mcp`. Its version comes from the root manifest. The manual **Publish Wayfarer CLI** workflow uses GitHub Actions OIDC in the `npm` environment, with no npm secret. Engine releases still use `publish.yml` and their own npm configuration.
+
+### One-time setup for the CLI
+
+[npm requires an existing package](https://docs.npmjs.com/cli/v12/commands/npm-trust/#prerequisites) before a maintainer can grant trust. To reserve the stable version for the first trusted release, publish a release candidate once from a clean disposable checkout with Node 24 and npm 11.15 or newer. Use a maintainer account with two-factor authentication enabled. Skip the prerelease if the package already exists.
+
+```sh
+npm version 0.1.0-rc.0 --no-git-tag-version
+npm ci
+npm run build:plugins
+node mcp/plugins/check.mjs
+node --test mcp/plugins/install.test.mjs
+npm pack ./build --ignore-scripts
+npm login
+npm whoami
+npm publish ./wayfarer-mcp-0.1.0-rc.0.tgz --tag next --access public --ignore-scripts
+```
+
+Keep the temporary version change out of Git. From a signed-in maintainer terminal, grant only direct publication to the CLI workflow and confirm the settings.
+
+```sh
+npm trust github wayfarer-mcp --repo danielgerlag/adventure-platform --file publish-mcp.yml --env npm --allow-publish
+npm trust list wayfarer-mcp
+```
+
+If the first publish succeeded but authorization failed, retry only the trust step. A new trusted publisher must complete its first successful publication within two days. The repository, workflow filename and environment must match exactly.
+
+### Stable CLI releases
+
+After CI passes on main, run the workflow with the exact stable version on main. This example publishes 0.1.0.
 
 ```sh
 gh workflow run publish-mcp.yml --ref main -f version=0.1.0
 ```
 
-This workflow uses the same GitHub `npm` environment and publishes only the CLI tarball. For initial publication the environment token must be able to publish the new package. Configure subsequent npm trusted publishing for **wayfarer-mcp** with the workflow filename **publish-mcp.yml** and environment **npm**. GitHub releases still publish the engine separately.
-
-Check `npm view wayfarer-mcp version dist.integrity`, then run `npx wayfarer-mcp install claude-desktop --dry-run` from outside the checkout.
+Check `npm view wayfarer-mcp version dist.integrity dist.attestations`, then run `npx wayfarer-mcp install claude-desktop --dry-run` from outside the checkout.
