@@ -141,3 +141,34 @@ write();
   run('uninstall', 'codex');
   assert.ok(!existsSync(root));
 });
+
+test('Claude Code refreshes an existing user install without updating a project install', { skip: process.platform === 'win32' }, t => {
+  const { home, run, env } = profile(t);
+  env.PATH = home + ':' + env.PATH;
+  const pluginId = 'wayfarer@wayfarer-studio';
+  writeFileSync(join(home, 'claude'), `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(3);
+const state = fs.existsSync('state') ? JSON.parse(fs.readFileSync('state')) : {};
+const respond = obj => console.log(JSON.stringify(obj));
+if (args[0] === 'marketplace') {
+  if (args[1] === 'list') respond(state.root ? [{name:'wayfarer-studio', installLocation:state.root}] : []);
+  if (args[1] === 'add') state.root = args[2];
+} else if (args[0] === 'list') {
+  respond([{id:'wayfarer@wayfarer-studio',scope:state.scope || 'project'}]);
+} else {
+  fs.appendFileSync('actions', args.join(' ') + '\\n');
+  if (args[0] === 'install') state.scope = 'user';
+}
+fs.writeFileSync('state',JSON.stringify(state));
+`, { mode: 0o700 });
+  run('install', 'claude-code');
+  run('install', 'claude-code');
+  // Simulate a user removing their own install and retaining a project copy.
+  const state = join(home, 'state');
+  writeFileSync(state, JSON.stringify({ ...JSON.parse(readFileSync(state)), scope: 'project' }));
+  run('install', 'claude-code');
+  assert.deepEqual(readFileSync(join(home, 'actions'), 'utf8').trim().split('\n'), [
+    'install ' + pluginId, 'update ' + pluginId + ' --scope user', 'install ' + pluginId,
+  ]);
+});

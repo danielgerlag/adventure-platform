@@ -4,19 +4,17 @@ These packages are for private installation. The portable package uses Agent Plu
 
 ## Install from a terminal
 
-Use Node.js 24. If you have the Wayfarer MCP tarball, install it from its download directory. Run only the command for the app you want.
+Use Node.js 24. Run only the command for the app you want.
 
 ```sh
-npm install --global ./wayfarer-mcp-0.1.0.tgz
-
-wayfarer-mcp install claude-desktop
-wayfarer-mcp install claude-code
-wayfarer-mcp install chatgpt
-wayfarer-mcp install antigravity
-wayfarer-mcp install codex
+npx wayfarer-mcp install claude-desktop
+npx wayfarer-mcp install claude-code
+npx wayfarer-mcp install chatgpt
+npx wayfarer-mcp install antigravity
+npx wayfarer-mcp install codex
 ```
 
-From a checkout, run `npm ci` and `npm run build:plugins` first. Substitute `npm run mcp --` for `wayfarer-mcp`. Close desktop apps before changing settings. Restart afterwards and try the [example prompt](../README.md#try-it).
+From a checkout, run `npm ci` and `npm run build:plugins` first. Substitute `npm run mcp --` for `npx wayfarer-mcp`. Close desktop apps before changing settings. Restart afterwards and try the [example prompt](../README.md#try-it).
 
 | Target | What the installer does |
 | --- | --- |
@@ -31,11 +29,11 @@ Claude Code and Codex require recent CLIs with plugin marketplace support on PAT
 ### Preview and remove
 
 ```sh
-wayfarer-mcp install claude-code --dry-run
-wayfarer-mcp uninstall claude-code
+npx wayfarer-mcp install claude-code --dry-run
+npx wayfarer-mcp uninstall claude-code
 ```
 
-The installer keeps its local sources in `~/.wayfarer/install/<app>` or the Antigravity plugin directory. It backs up changed JSON settings alongside the original with a unique `.bak` suffix. Keep backups private. It refuses to replace unrelated registrations or locally modified files. Rerun a command after an interrupted native install. Use the same `--config` path on removal. If you installed Wayfarer from ChatGPT Plugins, also uninstall the cached copy in the app. Remove integrations before removing the global CLI. Saved projects and exports are retained.
+The installer keeps its local sources in `~/.wayfarer/install/<app>` or the Antigravity plugin directory. It backs up changed JSON settings alongside the original with a unique `.bak` suffix. Keep backups private. It refuses to replace unrelated registrations or locally modified files. Rerun a command after an interrupted native install. Use the same `--config` path on removal. If you installed Wayfarer from ChatGPT Plugins, also uninstall the cached copy in the app. Saved projects and exports are retained.
 
 ## Build and verify
 
