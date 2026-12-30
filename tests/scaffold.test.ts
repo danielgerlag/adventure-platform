@@ -17,6 +17,7 @@ async function fixture(): Promise<string> {
   await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir');
   await cp('scripts/create-game.mjs', join(root, 'scripts/create-game.mjs'));
   await cp('scripts/build-art.mjs', join(root, 'scripts/build-art.mjs'));
+  await cp('scripts/art', join(root, 'scripts/art'), { recursive: true });
   await cp('public/games', join(root, 'public/games'), { recursive: true });
   return root;
 }
@@ -74,6 +75,6 @@ describe('authoring tools', () => {
     const files = (await readdir('public/art')).sort();
     expect((await readdir(join(root, 'public/art'))).sort()).toEqual(files);
     for (const file of files)
-      expect(await readFile(join(root, 'public/art', file), 'utf8'), file).toBe(await readFile(join('public/art', file), 'utf8'));
+      expect((await readFile(join(root, 'public/art', file))).equals(await readFile(join('public/art', file))), file).toBe(true);
   });
 });

@@ -386,3 +386,13 @@ for (const path of ['catalog.yaml', 'glasshouse/game.yaml']) {
     await expect(page.locator('canvas')).toHaveCount(0);
   });
 }
+
+test('guides the ship past the reef in The Last Light', async ({ page }) => {
+  await begin(page, '/?game=last-light');
+  await interact(page, 'Balcony');
+  await expect(page.locator('#ending')).toBeHidden();
+  await use(page, 'Winding key', 'Brass wheel');
+  await interact(page, 'Telescope');
+  await interact(page, 'Balcony');
+  await expect(page.locator('#ending')).toBeVisible();
+});

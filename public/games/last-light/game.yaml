@@ -1,0 +1,82 @@
+formatVersion: 1
+id: last-light
+version: 1
+title: The Last Light
+style: dark
+subtitle: A tale from the Lantern Isles
+description: A ship without lights approaches the reef.
+intro: At midnight the light stops turning. Across the reef, a ship sounds three short blasts. The keeper has disappeared, leaving you his winding key.
+start: lantern
+resolution: [320, 200]
+player:
+  name: Apprentice
+  sprite: art/mara.svg
+  frameWidth: 20
+  frameHeight: 36
+  speed: 108
+state:
+  turning: { initial: false, values: [false, true] }
+  safe: { initial: false, values: [false, true] }
+inventory: [key]
+items:
+  key: { name: Winding key, icon: art/winding-key.svg, description: key }
+fallbacks: { interact: nothing, talk: quiet, use: wrong }
+objectives:
+  - id: signal
+    title: Guide the ship past the reef
+    when: [{ kind: state, key: safe, equals: true }]
+text:
+  enter: The lens burns steadily. It should be sweeping the water.
+  key: A square brass socket fits over the clockwork spindle.
+  lens: A single steady flame. Without rotation, the ship will mistake it for a harbour light.
+  wheel: A square spindle turns the clockwork beneath the wheel.
+  scope: The ship is heading straight for the reef.
+  exit: The balcony faces the channel. You can signal the ship from there.
+  nothing: The clock ticks once and falls silent.
+  quiet: Only the waves answer.
+  wrong: The key fits a square spindle.
+  wind: The wheel spins. A bright arc sweeps the water. Check the course through the telescope.
+  turned: The ship wheels about. Someone on deck is waving the keeper’s red scarf. Hurry to the balcony!
+  wait: You need to see where the ship is headed first.
+  end: You wave back. The keeper raises a lantern in salute as the ship slips into safe water. By dawn, you have a new job.
+scenes:
+  lantern:
+    name: Lantern room
+    subtitle: Midnight · Cape Hollow
+    description: enter
+    background: art/lantern.png
+    spawn: { x: 157, y: 175 }
+    walkable: [{x: 82, y: 144}, {x: 263, y: 144}, {x: 303, y: 159}, {x: 303, y: 193}, {x: 82, y: 193}]
+    depth: { farY: 140, nearY: 195, farScale: 0.86, nearScale: 1.1 }
+    objects:
+      lens: { name: Fresnel lens, bounds: [0, 0, 71, 136], approach: {x: 85, y: 158}, look: lens }
+      wheel: { name: Brass wheel, bounds: [83, 89, 55, 45], approach: {x: 105, y: 149}, look: wheel }
+      scope: { name: Telescope, bounds: [189, 84, 28, 30], approach: {x: 201, y: 149}, look: scope }
+      exit: { name: Balcony, kind: exit, bounds: [282, 56, 35, 91], approach: {x: 289, y: 163}, look: exit }
+    rules:
+      - id: wind
+        on: { verb: use, target: wheel, item: key }
+        then:
+          - { kind: remove, item: key }
+          - { kind: set, key: turning, value: true }
+          - { kind: say, text: wind }
+          - { kind: sound, cue: success }
+      - id: observe
+        on: { verb: interact, target: scope }
+        when: [{kind: state, key: turning, equals: true}]
+        then:
+          - { kind: set, key: safe, value: true }
+          - { kind: say, text: turned }
+      - id: check
+        on: { verb: interact, target: scope }
+        when: [{kind: state, key: turning, equals: false}]
+        then: [{kind: say, text: scope}]
+      - id: wait
+        on: { verb: interact, target: exit }
+        when: [{kind: state, key: safe, equals: false}]
+        then: [{kind: say, text: wait}]
+      - id: signal
+        on: { verb: interact, target: exit }
+        when: [{kind: state, key: safe, equals: true}]
+        then: [{kind: end, text: end}]
+dialogues: {}

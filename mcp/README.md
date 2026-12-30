@@ -70,13 +70,13 @@ Use a dedicated origin, enforce request and storage quotas at deployment, restri
 
 ## Tool contract
 
-- `create_adventure` starts from `glasshouse` or `last-shift`. `list_adventures` returns up to 100 recent projects. `inspect_adventure` accepts a revision plus an optional scene ID or full definition flag.
+- `create_adventure` starts from `glasshouse`, `last-light` or `last-shift`. `list_adventures` returns up to 100 recent projects. `inspect_adventure` accepts a revision plus an optional scene ID or full definition flag.
 - `edit_adventure` applies up to 100 operations to a copy. It checks game references, geometry and allowed artwork. An optional walkthrough must pass for the revision to be committed. A conflict requires inspecting the latest revision. `restore_adventure` copies an earlier revision into a new one.
 - `test_adventure` replays up to 128 actions. Include expected state and ending checks. A passing walkthrough verifies that particular path. Other solutions, dead ends and visual placement still need review.
 - `play_adventure` returns an inline card for a specific project revision. Supply the previous playthrough ID to resume. The view uses `load_playthrough` and `save_playthrough` for ordered, validated checkpoints where supported. The separate game version in the save matches the revision. Set `browserPreview: true` for an additional standalone preview.
 - `export_adventure` returns a ZIP path or download link. The ZIP includes the selected game YAML, a single-entry catalog, player, documentation, art library and licenses.
 
-See [art packs and generation](../docs/artwork.md) for the seven artwork tools. Views and exports include images referenced by the game. Keep private work outside the built-in template and artwork paths. Standalone playground builds still copy the public directory.
+See [art packs and generation](../docs/artwork.md) for the artwork tools, including `direct_artwork` and `brief_artwork`. Views and exports include images referenced by the game. Keep private work outside the built-in template and artwork paths. Standalone playground builds still copy the public directory.
 
 Long checkpoints retain puzzle state and trim the oldest journal entries to fit a 384,000-byte transfer budget. An interrupted save retries the same sequence before the next turn.
 

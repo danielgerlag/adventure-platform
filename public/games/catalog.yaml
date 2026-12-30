@@ -6,3 +6,7 @@
   title: The Glasshouse
   path: games/glasshouse/game.yaml
   label: Minimal example
+- id: last-light
+  title: The Last Light
+  path: games/last-light/game.yaml
+  label: Illustrated mystery

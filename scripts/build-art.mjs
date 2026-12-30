@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const directory = fileURLToPath(new URL('../public/art/', import.meta.url));
@@ -409,3 +409,7 @@ await save('rain', rect(8, 2, 8, 6, '#2a454c') + rect(7, 6, 10, 4, '#2a454c') + 
   + rect(12, 13, 1, 1, '#d8e6ce') + rect(11, 16, 1, 1, '#d8e6ce'), 24, 24);
 await save('mark', poly('12,0 16,8 24,12 16,16 12,24 8,16 0,12 8,8', '#dcac76') + rect(10, 10, 4, 4, '#172533'), 24, 24);
 process.stdout.write(`Generated ${count} original, deterministic SVG assets in public/art.\n`);
+// Imported and illustrated originals are already at their game resolution.
+for (const file of ['lantern.png', 'winding-key.svg']) {
+  await copyFile(new URL('./art/' + file, import.meta.url), directory + file);
+}

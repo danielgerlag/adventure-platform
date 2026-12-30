@@ -1,3 +1,4 @@
+import { openStudio } from './studio';
 import { version } from '../../package.json';
 import { checkpoints } from './checkpoints';
 import { App } from '@modelcontextprotocol/ext-apps';
@@ -29,32 +30,6 @@ function resolve(images: Record<string,string>, path: string) {
   if (!Object.hasOwn(images, path)) throw new Error('Missing artwork: ' + path);
   return path.endsWith('.png') ? 'data:image/png;base64,' + images[path]
     : 'data:image/svg+xml,' + encodeURIComponent(images[path]!);
-}
-
-function gallery(input: unknown) {
-  const { images, credits } = z.object({
-    images: z.record(z.string(), z.string()),
-    credits: z.array(z.object({ path: z.string(), pack: z.string(), name: z.string(),
-      kind: z.string(), author: z.string(), license: z.string() })),
-  }).parse(input);
-  const grid = document.createElement('section');
-  grid.className = 'art-grid';
-  for (const credit of credits) {
-    const card = document.createElement('figure');
-    const image = document.createElement('img');
-    image.src = resolve(images, credit.path);
-    image.alt = credit.name;
-    const title = document.createElement('strong');
-    title.textContent = credit.pack + ' / ' + credit.name;
-    const subtitle = document.createElement('small');
-    subtitle.textContent = [credit.kind, credit.author, credit.license].join(' · ');
-    const path = document.createElement('code');
-    path.textContent = credit.path;
-    card.append(image, title, subtitle, path);
-    grid.append(card);
-  }
-  root.replaceChildren(grid);
-  connection.hidden = true;
 }
 
 const preview = document.getElementById('wayfarer-preview');
@@ -96,7 +71,11 @@ async function play(result?: CallToolResult) {
     // Multiple host results can arrive during the same outstanding checkpoint.
     await draining;
     if (generation !== current) return;
-    if (result?._meta?.gallery) return gallery(result._meta.gallery);
+    if (result?._meta?.gallery) {
+      openStudio(root, app, result._meta.gallery, result._meta.studio, resolve);
+      connection.hidden = true;
+      return;
+    }
     const ids = result && handle.parse(checked(result));
     const capabilities = app.getHostCapabilities();
     const canSave = ids && capabilities?.serverTools;

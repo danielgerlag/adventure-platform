@@ -1,0 +1,65 @@
+.art-studio {
+  margin: auto;
+  max-width: 850px;
+  padding: clamp(12px, 3vw, 24px);
+  font: 14px/1.45 var(--body-font);
+  overflow-wrap: anywhere;
+  color: #f3ede0;
+  background: linear-gradient(135deg, #192838, #0d1320 58%);
+  border: 1px solid #314255;
+  border-radius: 12px;
+}
+.art-studio header, .art-row {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:space-between;
+  margin-block: 8px;
+}
+.art-studio header { margin: 0 0 14px; }
+.art-studio h2 { font: 600 24px var(--display-font); }
+.art-studio .eyebrow, .art-studio summary { color: #f0bb80; }
+.art-studio summary { cursor:pointer; padding:6px 0; }
+.art-studio small, #art-rev, #art-note { font-size:12px; color:#bccbd7; }
+.art-studio code { font-size:11px; color:#bccbd7; user-select:all; }
+.art-studio fieldset { margin:0; padding:0; min-width:0; border:none; }
+.art-studio fieldset:disabled { opacity:.65; }
+.art-studio :is(input:not([type=checkbox]), select, button) {
+  color:inherit;
+  max-width:100%;
+  border:1px solid #425668;
+  border-radius:7px;
+  padding:8px;
+  background:#0e1725;
+}
+.art-studio .art-row > :is(input,select) { flex:auto; min-width:90px; }
+.art-studio .art-row button { padding-inline:14px; background:#29394b; font-weight:600; }
+.art-studio .art-row .art-primary { color:#102521; background:#9ad7c2; border-color:#9ad7c2; }
+.art-studio button:hover:enabled { border-color: #e1b17e; }
+.art-studio #art-status { color:#a6dece; }
+.art-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 220px),1fr));
+  gap:10px;
+  margin:12px auto 6px;
+  max-height:450px;
+  overflow:auto;
+  padding:3px;
+}
+.art-studio .art-card { min-width:0; text-align:left; outline-offset:0; }
+.art-card[aria-pressed=true] { box-shadow:0 0 0 2px #9ad7c2; }
+.art-studio .art-card img {
+  width:100%; aspect-ratio:1.6; display:block; object-fit:contain;
+  image-rendering:pixelated; background:#192531; border-radius:4px; margin-bottom:6px;
+}
+.art-card small { color:var(--mint); text-transform:uppercase; letter-spacing:1px; font-size:10px; }
+.art-card strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#art-project { border-top:1px solid #364555; margin-top:10px; padding-top:6px; }
+#art-preview { max-width:580px; margin:auto; border-radius:6px; cursor:default; }
+@media(max-width:485px) {
+  .art-grid:has(:nth-child(2)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .art-card small { letter-spacing:0; }
+  .art-studio .art-row button { flex:auto; }
+  .art-studio input:not([type=checkbox]) { width:125px; }
+}
