@@ -64,11 +64,12 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { parse } from 'yaml';
-import { Adventure, loadGame, matches, type Game, type World, type Intent } from ${JSON.stringify(manifest.name)};
+import { Adventure, artworkLayout, loadGame, matches, type Game, type World, type Intent } from ${JSON.stringify(manifest.name)};
 
 const require = createRequire(import.meta.url);
 const root = dirname(require.resolve(${JSON.stringify(`${manifest.name}/package.json`)}));
 const game: Game = loadGame(parse(readFileSync(join(root, 'dist/games/glasshouse/game.yaml'), 'utf8')));
+assert.equal(artworkLayout(game.scenes[game.start]!).width, 320);
 const adventure = new Adventure(game);
 const before: World = adventure.world;
 assert.equal(before.variables.bloomed, false);
