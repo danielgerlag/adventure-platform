@@ -18,3 +18,4 @@ export {
   type RuleTrace,
   type World,
 } from './engine/runtime.js';
+export { artworkLayout } from './engine/artwork.js';
