@@ -255,3 +255,26 @@ test('restores controls and reports presentation failures without saving partial
   await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Multitool', exact: true })).toBeVisible();
 });
+
+test('a failed autosave cannot be retried mid-cutscene', async ({ page }) => {
+  await page.addInitScript(key => {
+    const write = Storage.prototype.setItem;
+    let offline = true;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key && offline) {
+        offline = false;
+        throw new Error('Autosave unavailable');
+      }
+      write.call(this, name, value);
+    };
+  }, saveKey);
+  await installSequence(page, [initialShot, { kind: 'wait', duration: 20_000 }]);
+  await begin(page);
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await expect(retry).toBeEnabled();
+  await trigger(page);
+  await expect(retry).toBeDisabled({ timeout: 1_500 });
+  await page.keyboard.press('Escape');
+  await expect(retry).toBeHidden();
+  expect((await savedWorld(page)).inventory).toEqual(['multitool']);
+});
