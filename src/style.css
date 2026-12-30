@@ -367,7 +367,8 @@ pre { font: 10px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; color: #
 }
 
 /* The embedded player lives in a height-constrained frame. Keep the room, controls and latest turn in view. */
-.embedded-player { max-width: 860px; margin: 0 auto; overflow-wrap: anywhere; }
+.embedded-player { max-width: 772px; margin: 0 auto; overflow-wrap: anywhere; }
+.embedded-player .notice { pointer-events: none; }
 .embedded-player .scene-bar h2 { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
 .embedded-player .scene-bar-actions { flex-shrink: 0; }
 .embedded-player .scene-status { font-size: 8px; }
