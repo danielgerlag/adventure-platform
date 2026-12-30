@@ -69,6 +69,10 @@ for (const host of ['portable', 'claude']) {
   const plugin = portable ? {
     'plugin.json': json({ $schema: schemas + 'plugin.schema.json', ...manifest }),
     'mcp.json': json({ $schema: schemas + 'mcp.schema.json', mcpServers }),
+    // Antigravity builds without Agent Plugins support read only this native manifest.
+    ...(!url && { 'mcp_config.json': json({ mcpServers: {
+      wayfarer: { command: server.command, args: server.args },
+    } }) }),
     ...shared,
   } : {
     '.claude-plugin/plugin.json': json(manifest),

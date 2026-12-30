@@ -17,6 +17,18 @@ describe('structured authoring', () => {
     }
   });
 
+  it('keeps tuple constraints and caption defaults behind the portable edit schema', () => {
+    const shot = { kind: 'shot', scene: 'garden', player: example.scenes.garden!.spawn };
+    const caption = { kind: 'caption', text: 'gate' };
+    const scene = (steps: unknown[]) => ({ op: 'put_cutscene', id: 'arrival', cutscene: { title: 'Arrival', steps } });
+    const flower = example.scenes.garden!.objects.flower!;
+    const object = (bounds: number[]) => ({ op: 'put_object', scene: 'garden', id: 'flower', object: { ...flower, bounds } });
+    const edited = applyEdits(example, [scene([shot, caption]), object(flower.bounds)]);
+    expect(edited.cutscenes.arrival?.steps[1]).toMatchObject({ speaker: 'Narrator', duration: 2500 });
+    for (const invalid of [scene([caption]), scene([]), object([1, 2, 3]), object([1, 2, 0, 4]), object([1, 2, 3, -4])])
+      expect(operationsSchema.safeParse([invalid]).success).toBe(false);
+  });
+
   it('edits a puzzle, adds an objective and accepts forward references within a batch', () => {
     const blessed = { kind: 'state', key: 'blessed', equals: true };
     const game = applyEdits(example, [
