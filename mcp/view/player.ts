@@ -1,0 +1,123 @@
+import { App } from '@modelcontextprotocol/ext-apps';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
+import { loadGame } from '../../src/engine/model';
+import { mountPlayer } from '../../src/player/mount';
+
+const app = new App({ name: 'Wayfarer', version: '0.1.0' }, {}, { autoResize: true });
+const handle = z.object({
+  projectId: z.string().min(1),
+  revision: z.number().int().positive(),
+  playthroughId: z.string().min(1),
+});
+const snapshot = z.object({
+  game: z.unknown(),
+  save: z.string().optional(),
+  sequence: z.number().int().nonnegative().default(0),
+});
+
+declare const __WAYFARER_ART__: string;
+function bytes(base64: string) {
+  return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+}
+
+// Never resolve URLs supplied by a game. Only the bundled sprites are allowed.
+async function unpackArt() {
+  const compressed = new Blob([bytes(__WAYFARER_ART__)]);
+  const stream = compressed.stream().pipeThrough(new DecompressionStream('gzip'));
+  const art: Record<string, string> = await new Response(stream).json();
+  const urls = new Map(Object.entries(art).map(([path, svg]) => [path, 'data:image/svg+xml,' + encodeURIComponent(svg)]));
+  return (path: string) => {
+    const url = urls.get(path);
+    if (!url) throw new Error(`Missing bundled artwork: ${path}`);
+    return url;
+  };
+}
+let artwork: ReturnType<typeof unpackArt> | undefined;
+
+const preview = document.getElementById('wayfarer-preview');
+const root = document.getElementById('app')!;
+const connection = document.getElementById('connection')!;
+const message = document.getElementById('message')!;
+const retry = document.getElementById('retry')!;
+let generation = 0;
+let dispose: (() => void) | undefined;
+
+function status(text: string, action?: () => void) {
+  message.textContent = text;
+  retry.hidden = !action;
+  retry.onclick = action ?? null;
+  connection.hidden = false;
+}
+
+function reset() {
+  generation++;
+  dispose?.();
+  dispose = undefined;
+  root.replaceChildren();
+}
+
+function checked(result: CallToolResult) {
+  if (result.isError) {
+    const detail = result.content.find(part => part.type === 'text');
+    throw new Error(detail?.text || 'Wayfarer could not complete the request.');
+  }
+  return result.structuredContent;
+}
+
+async function play(result?: CallToolResult) {
+  reset();
+  const current = generation;
+  status('Preparing your adventure…');
+  try {
+    const ids = result && handle.parse(checked(result));
+    const capabilities = app.getHostCapabilities();
+    const canSave = ids && capabilities?.serverTools;
+    // Persisted tool results can be older than the last checkpoint. Always read
+    // through the host when possible. A restricted host can play the snapshot.
+    let data: unknown = result?._meta?.snapshot;
+    if (canSave) data = checked(await app.callServerTool({ name: 'load_playthrough', arguments: ids }));
+    else if (preview?.textContent) data = JSON.parse(new TextDecoder().decode(bytes(preview.textContent)));
+    if (!data) throw new Error('Request a new preview from your agent.');
+    const resolveAsset = await (artwork ??= unpackArt());
+    if (generation !== current) return;
+    const { game, save, sequence } = snapshot.parse(data);
+    let saved = sequence;
+    const unmount = await mountPlayer(root, {
+      game: loadGame(game),
+      resolveAsset,
+      initialSave: save,
+      onSave: canSave ? async serialized => {
+        const args = { ...ids, save: serialized, sequence: saved + 1 };
+        checked(await app.callServerTool({ name: 'save_playthrough', arguments: args }));
+        saved = args.sequence;
+      } : undefined,
+      onSelection: ids && capabilities?.updateModelContext ? async (target, sceneId) => {
+        await app.updateModelContext({
+          structuredContent: { projectId: ids.projectId, revision: ids.revision, sceneId, target },
+        });
+      } : undefined,
+    });
+    if (generation !== current) return unmount();
+    dispose = unmount;
+    connection.hidden = true;
+  } catch (error) {
+    if (generation !== current) return;
+    root.replaceChildren();
+    const detail = error instanceof Error ? error.message : String(error);
+    status(`Unable to open adventure. ${detail}`, () => void play(result));
+  }
+}
+
+// Hosts can deliver the first result as soon as the handshake completes.
+app.ontoolresult = result => void play(result);
+app.ontoolcancelled = () => {
+  reset();
+  status('Adventure cancelled.');
+};
+app.onteardown = () => {
+  reset();
+  return {};
+};
+if (preview) void play();
+else void app.connect().catch(() => status('Unable to connect to the host.', () => location.reload()));
