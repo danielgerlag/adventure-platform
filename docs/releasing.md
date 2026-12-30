@@ -81,3 +81,15 @@ For a token-authentication failure, check the `NPM_TOKEN` secret name, expiratio
 npm versions are immutable. Do not reuse the version published during bootstrap. If publication already succeeded, rerunning the publish job fails instead of replacing that version. Publish a new version for changed content.
 
 Creating the temporary token, adding the secret, and configuring the trusted publisher are maintainer actions. Adding these workflow files does not configure npm or publish a package.
+
+## Publish the Wayfarer CLI separately
+
+The CLI package is `wayfarer-mcp`. Its version comes from the root manifest. After CI passes on main, run **Publish Wayfarer CLI** from GitHub Actions with the exact stable version, or use the following command for version 0.1.0.
+
+```sh
+gh workflow run publish-mcp.yml --ref main -f version=0.1.0
+```
+
+This workflow uses the same GitHub `npm` environment and publishes only the CLI tarball. For initial publication the environment token must be able to publish the new package. Configure subsequent npm trusted publishing for **wayfarer-mcp** with the workflow filename **publish-mcp.yml** and environment **npm**. GitHub releases still publish the engine separately.
+
+Check `npm view wayfarer-mcp version dist.integrity`, then run `npx wayfarer-mcp install claude-desktop --dry-run` from outside the checkout.
