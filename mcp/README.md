@@ -12,7 +12,9 @@ npm run build:plugins
 node mcp/plugins/check.mjs
 ```
 
-Follow the [private installation instructions](plugins/README.md) for Claude Code, ChatGPT desktop or Antigravity. For Claude Desktop, add this entry to the existing `mcpServers` object in the desktop configuration, substituting the absolute path to your build. Use an absolute path to Node if the host cannot find it.
+Run `npm run mcp -- install <app>` with one of `claude-desktop`, `claude-code`, `chatgpt`, `antigravity` or `codex`. See the [installation guide](plugins/README.md) for what each host requires and how to uninstall.
+
+If you prefer to configure Claude Desktop manually, add this entry to the existing `mcpServers` object in the desktop configuration, substituting the absolute path to your build. Use an absolute path to Node if the host cannot find it.
 
 ```json
 {
@@ -35,7 +37,7 @@ For an MCP-only installation, the tool descriptions work without a skill. The [a
 
 | Command | Behavior |
 | --- | --- |
-| `npm run build:mcp` | Build the standalone site, bundled view and Node server in `build/`. |
+| `npm run build:mcp` | Build the standalone site, bundled view, local plugins, installer and Node server in `build/`. |
 | `node build/server.mjs` | stdio for one local account. Keep stdout reserved for MCP. |
 | `node build/server.mjs --http` | Streamable HTTP at `http://127.0.0.1:3210/mcp` by default. |
 | `npm run pack:mcp` | Rebuild and produce a separate installable server tarball with the `wayfarer-mcp` executable. |

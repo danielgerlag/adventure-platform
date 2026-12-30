@@ -6,12 +6,20 @@ The TypeScript engine has no knowledge of either game's characters, items, puzzl
 
 ## Create games in chat
 
-Build a private plugin for Claude Code, ChatGPT desktop or Antigravity with Node.js 24. Use the same MCP server in Claude Desktop or connect a hosted instance to a web client.
+Use Node.js 24 to build the local installer. Choose the command for your app.
 
 ```sh
 npm ci
 npm run build:plugins
+
+npm run mcp -- install claude-desktop
+npm run mcp -- install claude-code
+npm run mcp -- install chatgpt
+npm run mcp -- install antigravity
+npm run mcp -- install codex
 ```
+
+ChatGPT desktop requires a final install in Plugins. Web clients use a hosted MCP endpoint. Add `--dry-run` to preview changes, or replace `install` with `uninstall` to remove the integration and keep your games.
 
 See [MCP setup and example prompts](mcp/README.md) and the [plugin installation guide](mcp/plugins/README.md). The agent can edit multiple rooms, test a puzzle walkthrough, open the embedded player, resume a checkpoint and export a standalone website.
 
