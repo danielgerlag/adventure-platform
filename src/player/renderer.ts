@@ -2,7 +2,7 @@ import type { Game, Point } from '../engine/model';
 import { distance, findPath } from '../engine/navigation';
 import { matches, type World } from '../engine/runtime';
 
-export async function loadImages(game: Game, base: string): Promise<Map<string, HTMLImageElement>> {
+export async function loadImages(game: Game, resolveAsset: (path: string) => string): Promise<Map<string, HTMLImageElement>> {
   const sources = new Set([game.player.sprite, ...Object.values(game.items).map(item => item.icon)]);
   for (const scene of Object.values(game.scenes)) {
     sources.add(scene.background);
@@ -14,7 +14,7 @@ export async function loadImages(game: Game, base: string): Promise<Map<string, 
     const image = new Image();
     image.onload = () => { images.set(src, image); resolve(); };
     image.onerror = () => reject(new Error(`Could not load artwork: ${src}`));
-    image.src = new URL(`${base}${src}`, document.baseURI).href;
+    image.src = resolveAsset(src);
   })));
   const player = images.get(game.player.sprite);
   if (!player || player.width !== game.player.frameWidth * 5 || player.height !== game.player.frameHeight)

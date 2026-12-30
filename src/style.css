@@ -365,3 +365,37 @@ pre { font: 10px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; color: #
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* The embedded player lives in a height-constrained frame. Keep the room, controls and latest turn in view. */
+.embedded-player { max-width: 860px; margin: 0 auto; overflow-wrap: anywhere; }
+.embedded-player .scene-bar h2 { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.embedded-player .scene-bar-actions { flex-shrink: 0; }
+.embedded-player .scene-status { font-size: 8px; }
+.embedded-player .actions-toggle { padding: 7px 12px; font-size: 12px; }
+.embedded-player .stage-overlay { overflow-y: auto; align-items: safe center; }
+.embedded-player .welcome-card { padding: 0; }
+.embedded-player .welcome-card h2, .embedded-player .ending-card h2 { font-size: clamp(24px, 5vw, 40px); }
+.embedded-player .stage-overlay p:not(.eyebrow) { font-size: clamp(11px, 2vw, 14px); line-height: 1.6; }
+.embedded-player .welcome-footnote, .embedded-player .guide-card,
+.embedded-player .mission-card > :is(h2, p), .embedded-player .ending-credit { display: none; }
+.embedded-player .dialogue { max-height: 88%; overflow-y: auto; }
+.embedded-player .narration { min-height: 72px; padding: 13px 16px; }
+.embedded-player .narration p { font-size: 13px; line-height: 1.6; }
+.embedded-player .sidebar { display: block; }
+.embedded-player .mission-card { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: center; padding: 12px 16px; border: 0; background: none; }
+.embedded-player .mission-card:has(.objectives:empty) > :not(.mission-footer) { display: none; }
+.embedded-player .objective-heading { margin: 0; justify-content: start; gap: 10px; }
+.embedded-player .progress-track { grid-column: 1; }
+.embedded-player .objectives { grid-column: 1 / -1; padding: 2px 0 0; flex-flow: row wrap; gap: 4px 14px; }
+.embedded-player .objectives li { font-size: 12px; }
+.embedded-player .mission-footer { grid-area: 1 / 2 / 3; padding: 0; border: 0; font-size: 11px; }
+.embedded-player .save-card { margin: 0; padding: 0; }
+.embedded-player .save-links { align-items: center; padding: 0 16px; justify-content: end; flex-wrap: wrap; gap: 0 12px; }
+.embedded-player .save-links button { font-size: 12px; min-height: 42px; }
+.embedded-player .save-links .select-object { color: var(--accent); margin-right: auto; }
+.embedded-player .save-links .select-object[aria-pressed="true"] { color: var(--mint); }
+@media (max-width: 440px) {
+  .embedded-player .scene-status { display: none; }
+  .embedded-player .save-links { padding: 0 8px; gap: 0 6px; }
+  .embedded-player .save-links button { font-size: 11px; }
+}
