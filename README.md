@@ -4,9 +4,20 @@ A browser-native, data-driven adventure toolkit inspired by Sierra's SCI-era gam
 
 The TypeScript engine has no knowledge of either game's characters, items, puzzles, or artwork. Each game is a validated YAML package.
 
+## Create games in chat
+
+Build a private plugin for Claude Code, ChatGPT desktop or Antigravity with Node.js 24. Use the same MCP server in Claude Desktop or connect a hosted instance to a web client.
+
+```sh
+npm ci
+npm run build:plugins
+```
+
+See [MCP setup and example prompts](mcp/README.md) and the [plugin installation guide](mcp/plugins/README.md). The agent can edit multiple rooms, test a puzzle walkthrough, open the embedded player, resume a checkpoint and export a standalone website.
+
 ## Run locally
 
-Requires Node.js 22.12 or later.
+Use Node.js 24 for development and the full test suite. The engine package supports Node.js 22.12 or later.
 
 ```sh
 npm install
@@ -109,7 +120,7 @@ This is a working first platform slice, not an SCI compatibility layer or a comp
 
 The initial renderer uses square-pixel scaling of a 320×200 demo canvas. It does not emulate CRT aspect correction. There is no visual editor, parser, arbitrary script execution, voice-track system, service worker, or parallel cinematic scheduler. See [architecture and limits](docs/architecture.md).
 
-Fonts are bundled. Games make no third-party runtime requests and require no backend. Publish `dist/` on a static host; see the [publishing guide](docs/publishing.md).
+Fonts are bundled. Standalone games make no third-party runtime requests and require no backend. Publish `dist/` on a static host; see the [publishing guide](docs/publishing.md).
 
 All demo art, characters, writing, and synthesized sound are original. No Sierra assets are included. The art is a stylized prototype, not a claim of hand-painted SQ4 production parity. The build includes runtime-library and font licenses in `dist/licenses/`.
 

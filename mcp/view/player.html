@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wayfarer</title>
+    <style>
+      #connection {
+        margin: 0 auto;
+        padding: 24px 20px;
+        font: 14px/1.5 var(--body-font, system-ui);
+        max-width: 55ch;
+        overflow-wrap: anywhere;
+      }
+      #retry { margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <!--wayfarer-preview-->
+    <div id="connection" role="status">
+      <p id="message">Preparing your adventure…</p>
+      <button type="button" class="secondary-button" id="retry" hidden>Try again</button>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="./player.ts"></script>
+  </body>
+</html>
