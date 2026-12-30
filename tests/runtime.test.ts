@@ -249,3 +249,34 @@ describe('complete games through the generic runtime', () => {
     expect(engine.world.ending).toBe('end');
   });
 });
+
+describe('movement boundaries', () => {
+  it('locks movement until the player leaves dialogue', () => {
+    const engine = create();
+    engine.interact({ verb: 'interact', target: 'concourse' });
+    engine.interact({ verb: 'talk', target: 'clerk' });
+    const talking = engine.save();
+    expect(() => engine.move({ x: 150, y: 175 })).toThrow('conversation');
+    expect(engine.save()).toBe(talking);
+    engine.leaveDialogue();
+    engine.move({ x: 150, y: 175 });
+  });
+
+  it('locks movement after the ending', () => {
+    const garden = new Adventure(example);
+    garden.interact({ verb: 'use', target: 'flower', item: 'rain' });
+    garden.interact({ verb: 'interact', target: 'gate' });
+    const complete = garden.save();
+    expect(() => garden.move({ x: 150, y: 175 })).toThrow('ended');
+    expect(garden.save()).toBe(complete);
+  });
+
+  it('keeps saves portable for points with extra UI metadata', () => {
+    const engine = create();
+    const destination = { x: 150, y: 175, label: 'North door' };
+    engine.move(destination);
+    const restored = create();
+    restored.restore(engine.save());
+    expect(restored.world.position).toEqual({ x: 150, y: 175 });
+  });
+});

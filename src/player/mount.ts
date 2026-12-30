@@ -519,6 +519,7 @@ function initialize(
       card.append(button('Play again', 'primary-button', () => restart()), element('p', 'ending-credit', 'A small story, powered by Wayfarer.'));
       ending.append(card);
     }
+    retry.disabled = !started || busy;
     for (const control of saveControls) control.disabled = !started || busy;
     playground?.onRender(world, adventure.trace, busy);
   }

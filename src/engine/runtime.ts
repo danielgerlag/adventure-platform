@@ -67,14 +67,21 @@ export class Adventure {
     if (value === undefined) throw new Error(`Unknown text: ${key}`);
     return value;
   }
-  move(position: Point): void {
+  private requireSceneInput(): void {
+    if (this.#world.ending) throw new Error('This adventure has ended. Restore a save or restart.');
+    if (this.#world.dialogue) throw new Error('Finish the conversation before interacting.');
+  }
+
+  move({ x, y }: Point): void {
+    this.requireSceneInput();
+    // A caller may supply a richer point object. Only coordinates belong in a portable save.
+    const position = pointSchema.parse({ x, y });
     if (!containsPoint(this.scene.walkable, position)) throw new Error('Cannot move outside the walkable area.');
-    this.#world.position = { ...position };
+    this.#world.position = position;
   }
 
   interact(intent: Intent): Effect[] {
-    if (this.#world.ending) throw new Error('This adventure has ended. Restore a save or restart.');
-    if (this.#world.dialogue) throw new Error('Finish the conversation before interacting.');
+    this.requireSceneInput();
     if ((intent.verb === 'smell' || intent.verb === 'taste') && !this.game.extraVerbs.includes(intent.verb))
       throw new Error(`This game does not enable the ${intent.verb} action.`);
     const object = intent.target === null ? undefined : this.scene.objects[intent.target];
