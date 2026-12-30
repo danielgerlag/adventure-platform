@@ -95,7 +95,7 @@ const sceneSchema = z.object({
 }).strict();
 export type Scene = z.infer<typeof sceneSchema>;
 export type SceneObject = z.infer<typeof objectSchema>;
-const gameSchema = z.object({
+export const gameSchema = z.object({
   formatVersion: z.literal(1),
   id,
   version: z.number().int().positive(),
