@@ -10,7 +10,16 @@ export const classicActions: { verb: Exclude<Verb, 'use'>; label: string; shortc
 ];
 
 const glyphs = {
-  walk: '<path d="M4 2h7v9l3 3v5H2v-6h2z" fill="#bba37c"/><path d="M14 6h6v10l3 3v4H11v-6h3z" fill="#ddc19a"/><path d="M2 17h12v3H2zm9 4h12v3H11z" fill="#314556"/><path d="M6 4h3v7H6zm10 4h2v8h-2z" fill="#f1d8ac"/><path d="M5 12h6m4 5h5" stroke="#75624f"/>',
+  walk: `<g stroke="none">
+    <path fill="#182936" d="M2 2h11v6h1v2h2v2h5v1h2v2h1v6h-2v1h-3v-1h-2v1h-3v-1h-3v-1H8v2H1v-9h1V7H1V2z"/>
+    <path fill="#8cbcb3" d="M2 3h10v3H2z"/>
+    <path fill="#dbede0" d="M3 3h7v1H3z"/>
+    <path fill="#975538" d="M3 7h8v2h2v2h2v2h5v1h2v2h1v2H12v-1H2v-3h1z"/>
+    <path fill="#db8f4c" d="M4 7h4v4h2v2h3v1h8v1h1v2H12v-1H8v-3H4z"/>
+    <path fill="#ffd285" d="M4 7h2v5H4zm11 7h5v1h-5z"/>
+    <path fill="#fff0bf" d="M8 7h4v1H8zm1 3h4v1H9zm2 2h4v1h-4z"/>
+    <path fill="#eab874" d="M2 17h9v1h12v1H11v-1H2z"/>
+  </g>`,
   look: '<path d="M1 11l4-4 6-3h3l6 4 3 4-4 5-6 3h-3l-6-4z" fill="#faf0c9"/><path d="M1 11l4-5 6-3h3l6 4 3 5-5-3-6-3-6 2z" fill="#c69365"/><path d="M8 7h7l3 4v4l-4 3H9l-3-4v-4z" fill="#76b1ba"/><path d="M10 9h4v7h-4z" fill="#162936"/><path d="M9 8h3v3H9z" fill="#fffbe0"/>',
   interact: '<path d="M6 13V5h3V2h3v2h3v2h3v5h3v7l-5 5H9l-7-9v-3h3z" fill="#d9a57f"/><path d="M7 6h2v8H7zm4-2h2v10h-2zm4 3h2v7h-2z" fill="#ffe0af"/><path d="M6 16l4 5h6l4-4v3l-4 4H9l-5-6z" fill="#9e6b56"/><path d="M9 22h8v2H9z" fill="#8ba7a4"/>',
   talk: '<path d="M8 2h9l3 4v8l-4 4v4H8v-5H5v-5H2l3-5z" fill="#dbad86"/><path d="M8 3h9l2 3H8L6 9H4z" fill="#8f634e"/><path d="M5 9h4v2H5z" fill="#283646"/><path d="M4 14h5v4H5z" fill="#804c45"/><path d="M5 14h5v2H5z" fill="#fff0c5"/><path d="M1 18h2v3H1m19-10h3v2h-3m-1 5 3 2" stroke="#e5c287" fill="#e5c287"/>',
