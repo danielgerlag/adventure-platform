@@ -34,6 +34,8 @@ Use `npx -y wayfarer-mcp` for stdio or `npx -y wayfarer-mcp --http` for local St
 
 ### Make original artwork in chat
 
+Try “Create The Last Light from the last-light template and let me play.” This lighthouse mystery uses a host-generated background. [See the example](https://github.com/danielgerlag/adventure-platform/blob/main/docs/examples.md).
+
 > Use your own image tool to make two moonlit lighthouse backgrounds. Show both in Wayfarer Artwork Studio and let me approve one before you change the room.
 
 No separate API key is needed for native host generation. Image access and file sharing depend on the host. Drop a saved image into Studio if automatic handoff is unavailable, or use local variations. See the [artwork guide](https://github.com/danielgerlag/adventure-platform/blob/main/docs/artwork.md).
