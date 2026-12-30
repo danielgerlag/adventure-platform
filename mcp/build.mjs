@@ -6,7 +6,7 @@ import './view/build.mjs';
 
 const manifest = JSON.parse(await readFile('package.json', 'utf8'));
 const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
-const runtime = ['@modelcontextprotocol/ext-apps', '@modelcontextprotocol/sdk', 'cross-spawn', 'express', 'jose', 'fflate', 'zod', 'yaml'];
+const runtime = ['@modelcontextprotocol/ext-apps', '@modelcontextprotocol/sdk', 'cross-spawn', 'express', 'jose', 'fflate', 'pngjs', 'zod', 'yaml'];
 await build({
   entryPoints: ['mcp/server/main.ts'], outfile: 'build/server.mjs', platform: 'node',
   bundle: true, packages: 'external', format: 'esm', target: 'node24',

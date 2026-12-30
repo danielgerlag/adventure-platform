@@ -47,7 +47,8 @@ export function serve(db: DatabaseSync, port: number, auth?: ReturnType<typeof c
     next();
   }, express.json({ limit: '1mb', inflate: false }), async (req, res) => {
     const url = auth?.origin ?? 'http://127.0.0.1:' + req.socket.localPort;
-    const server = studio(projects(db, res.locals.owner), (game, browser, save) => links.issue(url, game, browser, save));
+    const store = projects(db, res.locals.owner);
+    const server = studio(store, (game, browser, save) => links.issue(url, store.art, game, browser, save), false);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on('close', () => void server.close());
     await server.connect(transport);

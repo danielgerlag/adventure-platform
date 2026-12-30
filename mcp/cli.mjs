@@ -12,6 +12,10 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 const help = `Usage
   wayfarer-mcp [--http]                     Start the MCP server (default stdio)
+  wayfarer-mcp art list | search <words> | install <pack.json>
+  wayfarer-mcp art import <file.png> <kind> <license> <author>
+  wayfarer-mcp art pack <name> <version> <file.json> <paths...>
+  wayfarer-mcp art export <asset path> <file>
   wayfarer-mcp install <app> [--dry-run]    Set up this user's local plugin
   wayfarer-mcp uninstall <app> [--dry-run]  Remove the integration, keeping games
 
@@ -239,7 +243,7 @@ function manage(args) {
 }
 
 const args = process.argv.slice(2);
-if (!args.length || (args.length === 1 && args[0] === '--http')) await import('./server.mjs');
+if (args[0] === 'art' || !args.length || (args.length === 1 && args[0] === '--http')) await import('./server.mjs');
 else if (args.includes('--help') || args.includes('-h')) console.log(help);
 else {
   try { manage(args); }

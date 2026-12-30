@@ -121,7 +121,9 @@ function edit(game: Game, change: z.infer<typeof operation>, kits: Record<string
     case 'place_object': {
       const destination = getScene(change.scene);
       const kit = lookup(kits, change.kit, 'scene kit');
-      if (destination.background !== kit.background) throw new Error('Choose a kit matching the room background');
+      const themed = /^art\/[a-z-]+-v1-background-([a-z]+)\.svg$/.exec(destination.background);
+      if (destination.background !== kit.background && (!themed || kit.background !== 'art/' + themed[1] + '.svg'))
+        throw new Error('Choose a kit matching the room background');
       const slot = lookup(kit.objects, change.slot, 'placement slot');
       const [x, y, width, height] = slot.bounds;
       const sprite = change.sprite ? { src: change.sprite, x, y, width, height } : slot.sprite;
@@ -170,6 +172,10 @@ export function applyEdits(game: Game, operations: unknown, kits: Record<string,
       throw new Error(`Edit ${index + 1} (${change.op}): ${error instanceof Error ? error.message : error}`);
     }
   }
+  return validateDraft(draft, game);
+}
+
+export function validateDraft(draft: Game, game: Game): Game {
   checkSize(draft, 256 * 1024, 'Game');
   for (const [key, scene] of Object.entries(draft.scenes)) {
     // The player constructs a visibility graph over polygon vertices.

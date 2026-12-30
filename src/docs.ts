@@ -1,3 +1,4 @@
+import artwork from '../docs/artwork.md?raw';
 import { marked } from 'marked';
 import chat from '../docs/chat.md?raw';
 import hosts from '../docs/hosts.md?raw';
@@ -14,7 +15,7 @@ import architecture from '../docs/architecture.md?raw';
 import './style.css';
 import './docs.css';
 
-const documents = { chat, hosts, prompts, quickstart, scenes, rules, cutscenes, examples, walkthrough, publishing, releasing, architecture };
+const documents = { chat, hosts, prompts, artwork, quickstart, scenes, rules, cutscenes, examples, walkthrough, publishing, releasing, architecture };
 const root = document.getElementById('docs-content');
 if (root) {
   root.replaceChildren();

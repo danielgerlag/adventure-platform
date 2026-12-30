@@ -76,8 +76,8 @@ Use a dedicated origin, enforce request and storage quotas at deployment, restri
 - `play_adventure` returns an inline card for a specific project revision. Supply the previous playthrough ID to resume. The view uses `load_playthrough` and `save_playthrough` for ordered, validated checkpoints where supported. The separate game version in the save matches the revision. Set `browserPreview: true` for an additional standalone preview.
 - `export_adventure` returns a ZIP path or download link. The ZIP includes the selected game YAML, a single-entry catalog, player, documentation, art library and licenses.
 
-The packaged view and exports include only approved built-in artwork and templates. Keep private work outside the built-in template and artwork paths. Standalone playground builds still copy the public directory.
+See [art packs and generation](../docs/artwork.md) for the seven artwork tools. Views and exports include images referenced by the game. Keep private work outside the built-in template and artwork paths. Standalone playground builds still copy the public directory.
 
 Long checkpoints retain puzzle state and trim the oldest journal entries to fit a 384,000-byte transfer budget. An interrupted save retries the same sequence before the next turn.
 
-The starter kits reuse five illustrated rooms and their placement slots. Projects are limited to 256 KiB of game data and the bundled assets. There is no arbitrary scripting, generated art, public gallery, multiplayer state or automatic save migration.
+The starter kits reuse five illustrated rooms and their placement slots. Projects are limited to 256 KiB of game data and 4 MB of encoded artwork. There is no arbitrary scripting, public gallery, multiplayer state or automatic save migration.
