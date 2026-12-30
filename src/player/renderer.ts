@@ -2,7 +2,7 @@ import type { Game, Point } from '../engine/model';
 import { distance, findPath } from '../engine/navigation';
 import { matches, type World } from '../engine/runtime';
 
-export async function loadImages(game: Game, base: string): Promise<Map<string, HTMLImageElement>> {
+export async function loadImages(game: Game, resolveAsset: (path: string) => string): Promise<Map<string, HTMLImageElement>> {
   const sources = new Set([game.player.sprite, ...Object.values(game.items).map(item => item.icon)]);
   for (const scene of Object.values(game.scenes)) {
     sources.add(scene.background);
@@ -14,7 +14,7 @@ export async function loadImages(game: Game, base: string): Promise<Map<string, 
     const image = new Image();
     image.onload = () => { images.set(src, image); resolve(); };
     image.onerror = () => reject(new Error(`Could not load artwork: ${src}`));
-    image.src = new URL(`${base}${src}`, document.baseURI).href;
+    image.src = resolveAsset(src);
   })));
   const player = images.get(game.player.sprite);
   if (!player || player.width !== game.player.frameWidth * 5 || player.height !== game.player.frameHeight)
@@ -26,6 +26,7 @@ export class SceneRenderer {
   readonly #context: CanvasRenderingContext2D;
   readonly #game: Game;
   readonly #images: Map<string, HTMLImageElement>;
+  #layers?: { scene: string; background: HTMLCanvasElement; foreground?: HTMLCanvasElement };
   #world: World;
   #position: Point;
   #motion: { path: Point[]; done: () => void } | null = null;
@@ -97,6 +98,18 @@ export class SceneRenderer {
     return image;
   }
 
+  // Rasterize each static room layer once at its actual draw size. Keep only the
+  // current scene in memory, even if the adventure contains hundreds of rooms.
+  private layer(src: string): HTMLCanvasElement {
+    const layer = document.createElement('canvas');
+    [layer.width, layer.height] = this.#game.resolution;
+    const context = layer.getContext('2d');
+    if (!context) throw new Error('Could not draw the scene layer.');
+    context.imageSmoothingEnabled = false;
+    context.drawImage(this.image(src), 0, 0, layer.width, layer.height);
+    return layer;
+  }
+
   private tick = (time: number): void => {
     let step = Math.min((time - this.#previousTime) / 1000, 0.05) * this.#game.player.speed;
     this.#previousTime = time;
@@ -136,7 +149,14 @@ export class SceneRenderer {
     const [width, height] = this.#game.resolution;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(this.image(scene.background), 0, 0, width, height);
+    if (this.#layers?.scene !== this.#world.scene) {
+      this.#layers = {
+        scene: this.#world.scene,
+        background: this.layer(scene.background),
+        foreground: scene.foreground ? this.layer(scene.foreground) : undefined,
+      };
+    }
+    ctx.drawImage(this.#layers.background, 0, 0);
     for (const light of scene.lights) {
       if (!matches(light.when, this.#world)) continue;
       ctx.globalAlpha = this.#reducedMotion.matches ? 0.6 : 0.5 + Math.sin(time / light.period * Math.PI * 2) * 0.25;
@@ -174,6 +194,6 @@ export class SceneRenderer {
     );
     ctx.restore();
     drawObjects(true);
-    if (scene.foreground) ctx.drawImage(this.image(scene.foreground), 0, 0, width, height);
+    if (this.#layers.foreground) ctx.drawImage(this.#layers.foreground, 0, 0);
   }
 }
