@@ -1,0 +1,123 @@
+import { test, expect } from '@playwright/test';
+import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { build } from 'esbuild';
+import { readFile } from 'node:fs/promises';
+import { unzipSync, strFromU8 } from 'fflate';
+import { parse } from 'yaml';
+import { extname } from 'node:path';
+import { loadGame } from '../../src/index';
+
+test('author, test, play, select, resume and export through MCP Apps', async ({ page }, info) => {
+  const client = new Client({ name: 'wayfarer-test', version: '1' });
+  const directory = info.outputPath('studio');
+  const start = () => new StdioClientTransport({
+    command: process.execPath, args: ['build/server.mjs'], env: { WAYFARER_HOME: directory },
+  });
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const result = CallToolResultSchema.parse(await client.callTool({ name, arguments: args }));
+    expect(result.isError, JSON.stringify(result.content).slice(0, 700)).toBeFalsy();
+    return result;
+  };
+  await client.connect(start());
+  try {
+    const { tools } = await client.listTools();
+    const render = tools.find(tool => tool.name === 'play_adventure')!;
+    const uri = (render._meta?.ui as { resourceUri: string }).resourceUri;
+    const [resource] = (await client.readResource({ uri })).contents;
+    expect(resource?.mimeType).toBe('text/html;profile=mcp-app');
+    if (!resource || !('text' in resource)) throw new Error('Expected HTML');
+    const created = await call('create_adventure', { templateId: 'glasshouse', title: 'The Listening Gate' });
+    const projectId = created.structuredContent!.projectId;
+    const source = await readFile('skills/wayfarer/SKILL.md', 'utf8');
+    const example = JSON.parse(source.split('```json')[1]!.split('```')[0]!);
+    const batch = { projectId, baseRevision: 1, ...example };
+    const failed = await client.callTool({ name: 'edit_adventure', arguments: {
+      ...batch, steps: [{ verb: 'interact', target: 'gate', expect: { ending: 'end' } }],
+    } });
+    expect(failed.isError).toBe(true);
+    expect(failed.structuredContent).toMatchObject({ committed: false, test: { step: 1 } });
+    expect((await call('edit_adventure', batch)).structuredContent).toMatchObject({ revision: 2, test: { passed: true } });
+    expect((await client.callTool({ name: 'edit_adventure', arguments: batch })).isError).toBe(true);
+    const ref = { projectId, revision: 2 };
+    expect((await call('test_adventure', { ...ref, steps: example.steps })).structuredContent).toMatchObject({ ending: 'end' });
+    const card = await call('play_adventure', ref);
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    // Run the SDK host bridge in a parent document, forwarding requests to the real stdio server.
+    await page.setContent('<meta name="viewport" content="width=device-width"><iframe sandbox="allow-scripts" style="border:0;width:100%;height:800px"></iframe>');
+    await page.exposeFunction('requestTool', (req: { name: string; arguments: Record<string, unknown> }) => call(req.name, req.arguments));
+    const bundle = await build({ bundle: true, write: false, stdin: {
+      resolveDir: process.cwd(), contents: `
+        import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/app-bridge';
+        const frame = document.querySelector('iframe');
+        const bridge = new AppBridge(null, { name:'test', version:'1' }, { serverTools:{}, updateModelContext:{} });
+        bridge.oncalltool = request => window.requestTool(request);
+        bridge.onupdatemodelcontext = async data => {
+          frame.dataset.selection = data.structuredContent.target;
+          return {};
+        };
+        window.present = data => bridge.sendToolResult(data);
+        window.ready = new Promise(resolve => { bridge.oninitialized = resolve; });
+        window.connected = bridge.connect(new PostMessageTransport(frame.contentWindow, frame.contentWindow));
+      `,
+    } });
+    await page.addScriptTag({ content: bundle.outputFiles[0]!.text });
+    await page.evaluate(async ({ html, result }) => {
+      const host = window as Window & { connected?: Promise<void>; ready?: Promise<void>; present?: (result: unknown) => Promise<void> };
+      await host.connected;
+      document.querySelector('iframe')!.srcdoc = html;
+      await host.ready;
+      await host.present!(result);
+    }, { html: resource.text, result: card });
+    const frame = page.frameLocator('iframe');
+    const click = (name: string) => frame.getByRole('button', { name, exact: true }).click();
+    await click('Begin adventure');
+    await click('Select object');
+    await click('Garden gate');
+    await expect(page.locator('iframe')).toHaveAttribute('data-selection', 'gate');
+    await click('Inventory');
+    await click('Bottled rain');
+    await click('Moonflower');
+    await expect(frame.locator('#progress-count')).toHaveText('1 / 1');
+    await expect(frame.locator('#autosave-status')).toHaveText('Progress saved');
+    await frame.locator('#app').screenshot({ path: info.outputPath('mcp.png') });
+    const resume = await call('play_adventure', { ...ref, playthroughId: card.structuredContent!.playthroughId });
+    await page.evaluate(result => (window as Window & { present?: (r: unknown) => Promise<void> }).present!(result), resume);
+    await click('Continue adventure');
+    await click('Actions');
+    await click('Talk');
+    await click('Garden gate');
+    await expect(frame.locator('#ending')).toBeVisible();
+    await expect(frame.locator('#autosave-status')).toHaveText('Progress saved');
+    expect(errors).toEqual([]);
+    const output = await call('export_adventure', ref);
+    const zip = unzipSync(await readFile(String(output.structuredContent!.archivePath)));
+    const catalog = parse(strFromU8(zip['games/catalog.yaml']!));
+    expect(catalog).toHaveLength(1);
+    expect(loadGame(parse(strFromU8(zip[catalog[0].path]!))).version).toBe(2);
+    expect(zip['index.html']).toBeDefined();
+    expect(zip['art/garden.svg']).toBeDefined();
+    expect(zip['games/glasshouse/game.yaml']).toBeUndefined();
+    // Run the exported site with only its ZIP contents available.
+    const types: Record<string, string> = {
+      '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+      '.html': 'text/html', '.woff2': 'font/woff2', '.yaml': 'application/yaml',
+    };
+    await page.route('https://published.example/**', route => {
+      const name = new URL(route.request().url()).pathname.slice(1) || 'index.html';
+      const file = zip[name];
+      return file ? route.fulfill({ body: Buffer.from(file), contentType: types[extname(name)] }) : route.abort();
+    });
+    await page.goto('https://published.example/');
+    await expect(page.locator('#game-title')).toHaveText('The Listening Gate');
+    await page.getByRole('button', { name: 'Begin adventure' }).click();
+    await expect(page.locator('#scene-name')).toHaveText('The Glasshouse');
+    expect(errors).toEqual([]);
+    const restored = await call('restore_adventure', { projectId, revision: 1, baseRevision: 2 });
+    expect(restored.structuredContent?.revision).toBe(3);
+  } finally {
+    await client.close();
+  }
+});
