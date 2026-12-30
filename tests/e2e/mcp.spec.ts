@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
 import { parse } from 'yaml';
 import { extname } from 'node:path';
+import { version } from '../../package.json';
 import { loadGame } from '../../src/index';
 
 test('author, test, play, select, resume and export through MCP Apps', async ({ page }, info) => {
@@ -59,18 +60,20 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
           return {};
         };
         window.present = data => bridge.sendToolResult(data);
-        window.ready = new Promise(resolve => { bridge.oninitialized = resolve; });
+        window.ready = new Promise(resolve => { bridge.oninitialized = () => resolve(bridge.getAppVersion()?.version); });
         window.connected = bridge.connect(new PostMessageTransport(frame.contentWindow, frame.contentWindow));
       `,
     } });
     await page.addScriptTag({ content: bundle.outputFiles[0]!.text });
-    await page.evaluate(async ({ html, result }) => {
-      const host = window as Window & { connected?: Promise<void>; ready?: Promise<void>; present?: (result: unknown) => Promise<void> };
+    const appVersion = await page.evaluate(async ({ html, result }) => {
+      const host = window as Window & { connected?: Promise<void>; ready?: Promise<string>; present?: (result: unknown) => Promise<void> };
       await host.connected;
       document.querySelector('iframe')!.srcdoc = html;
-      await host.ready;
+      const appVersion = await host.ready;
       await host.present!(result);
+      return appVersion;
     }, { html: resource.text, result: card });
+    expect(appVersion).toBe(version);
     const frame = page.frameLocator('iframe');
     const click = (name: string) => frame.getByRole('button', { name, exact: true }).click();
     await click('Begin adventure');

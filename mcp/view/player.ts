@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { checkpoints } from './checkpoints';
 import { App } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -5,7 +6,7 @@ import { z } from 'zod';
 import { loadGame } from '../../src/engine/model';
 import { mountPlayer } from '../../src/player/mount';
 
-const app = new App({ name: 'Wayfarer', version: '0.1.0' }, {}, { autoResize: true });
+const app = new App({ name: 'Wayfarer', version }, {}, { autoResize: true });
 const handle = z.object({
   projectId: z.string().min(1),
   revision: z.number().int().positive(),
