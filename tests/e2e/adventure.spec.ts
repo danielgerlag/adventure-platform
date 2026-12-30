@@ -352,6 +352,16 @@ test('serves the built game and bundled docs from a nested static path without t
   await page.getByRole('link', { name: /Documentation/ }).click();
   await expect(page).toHaveURL(/\/nested\/adventures\/docs.html/);
   await expect(page.getByRole('heading', { name: 'Make a little wonder.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Your first game in chat' }).click();
+  await expect(page.locator('#chat')).toContainText('npx wayfarer-mcp install claude-desktop');
+  await page.locator('#chat').getByRole('link', { name: 'prompt cookbook' }).click();
+  await expect(page).toHaveURL(/docs.html#prompts$/);
+  await expect(page.locator('#prompts')).toContainText('The Listening Gate');
+  await page.getByRole('link', { name: 'Apps & troubleshooting' }).click();
+  await expect(page.locator('#hosts')).toContainText('Progress saved');
+  const missing = await page.locator('a[href^="#"]').evaluateAll(links =>
+    links.map(link => link.getAttribute('href')!.slice(1)).filter(id => !document.getElementById(id)));
+  expect(missing).toEqual([]);
   await page.getByRole('link', { name: 'Rules & state reference', exact: true }).click();
   await expect(page.locator('#rules')).toContainText('Equal-priority winners');
   await expect(page.locator('#quickstart')).toContainText('npm run create-game');

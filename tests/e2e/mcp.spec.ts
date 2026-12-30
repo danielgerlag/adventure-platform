@@ -127,6 +127,10 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
     await expect(page.locator('#game-title')).toHaveText('The Listening Gate');
     await page.getByRole('button', { name: 'Begin adventure' }).click();
     await expect(page.locator('#scene-name')).toHaveText('The Glasshouse');
+    await page.goto('https://published.example/docs.html#chat');
+    await expect(page.locator('#chat')).toContainText('The Listening Gate');
+    await page.getByRole('link', { name: 'Play a game' }).click();
+    await expect(page.locator('#game-title')).toHaveText('The Listening Gate');
     expect(errors).toEqual([]);
     const restored = await call('restore_adventure', { projectId, revision: 1, baseRevision: 2 });
     expect(restored.structuredContent?.revision).toBe(3);

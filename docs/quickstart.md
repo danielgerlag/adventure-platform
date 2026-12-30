@@ -1,4 +1,6 @@
-# Create your first adventure
+# Create an adventure with YAML
+
+This tutorial uses a [repository checkout](https://github.com/danielgerlag/adventure-platform) with Node.js 24. For a game you can create by talking to your agent, start with [your first adventure in chat](chat.md).
 
 Build a playable room without editing the engine. The starter contains a flower, an inventory item, and a gate.
 
