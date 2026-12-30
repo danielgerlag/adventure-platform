@@ -11,7 +11,7 @@ const source = new URL('../../public/', import.meta.url);
 
 // SVGs contain many repeated pixel shapes. Compress the whole kit once so
 // every room is available offline without a multi-megabyte tools response.
-const assets = await Promise.all(art.map(name => [name, await readFile(new URL(name, source), 'utf8')]));
+const assets = await Promise.all(art.map(async name => [name, await readFile(new URL(name, source), 'utf8')]));
 const bundle = gzipSync(JSON.stringify(Object.fromEntries(assets))).toString('base64');
 const { output } = await build({
   root,
