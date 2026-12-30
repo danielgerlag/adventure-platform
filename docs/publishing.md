@@ -1,6 +1,10 @@
 # Publish a game on a static host
 
-## Build the site
+## Publish an export from chat
+
+Ask Wayfarer to export your tested revision as a website ZIP. Extract the archive and go straight to the deployment instructions below. The export already contains a built site with just your game. The sample games and the game picker instructions in the YAML tutorial refer to the full repository playground.
+
+## Build the site from a checkout
 
 Run:
 
@@ -22,11 +26,11 @@ Open the address printed by Vite. Complete your game from a new playthrough befo
 
 ## Deploy
 
-Upload the contents of `dist/` to a static web host. Serve `index.html` at the application root. The build uses relative asset URLs and supports subdirectory deployment.
+Upload the extracted ZIP contents or the contents of `dist/` to a static web host. Serve `index.html` at the application root. The build uses relative asset URLs and supports subdirectory deployment.
 
 Include `games/catalog.yaml` and each game's `game.yaml`. Serve `.yaml` files as `application/yaml` or `text/plain`, not an HTML fallback page. The browser reads the files as text before validation.
 
-Link to an individual game with a query string such as `https://example.com/adventures/?game=glasshouse`. Include the trailing slash when the application lives in a directory.
+In a multi-game playground, link to an individual game with a query string such as `https://example.com/adventures/?game=glasshouse`. Include the trailing slash when the application lives in a directory.
 
 The game requires no backend, external font service, user account, or network AI service. Audio starts after a user gesture. Save files remain in the player's browser unless the player exports them.
 

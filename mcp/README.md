@@ -4,7 +4,19 @@ Wayfarer supplies a game engine, a sandboxed MCP App and tools that an agent can
 
 ## Try it
 
-Use Node.js 24 and a checkout of this repository. Run these commands at the root.
+Use Node.js 24 and run the [install command for your app](../docs/chat.md). For example, close Claude Desktop and run `npx wayfarer-mcp install claude-desktop`. Restart the app and enable Wayfarer.
+
+> Create The Listening Gate using the Glasshouse kit. The gate only opens when I talk to it after watering the moonflower. Give me a clue when the flower blooms. Test that the old solution fails and the new one wins. Let me play.
+
+In a host with model context updates, choose **Select object**, click the gate, then ask the agent to rewrite its clue. Selection has no puzzle effect. Ask to play the earlier revision to compare the two. Ask for a website ZIP to export. Extract the ZIP to a static web host with the included index.html at the site root.
+
+For an MCP-only installation, the tool descriptions work without a skill. The [authoring skill](../skills/wayfarer/SKILL.md) also contains a tested example. Text-only clients can ask for a standalone browser preview. A preview without a tool bridge runs in memory and cannot save progress back to the server.
+
+[Five-minute tutorial](../docs/chat.md) · [App compatibility and troubleshooting](../docs/hosts.md) · [Prompt cookbook](../docs/prompts.md)
+
+## Build from source
+
+For local development, use a checkout of this repository with Node.js 24. Run these commands at the root.
 
 ```sh
 npm ci
@@ -24,14 +36,6 @@ If you prefer to configure Claude Desktop manually, add this entry to the existi
   }
 }
 ```
-
-Restart the host, enable Wayfarer and try this prompt.
-
-> Create The Listening Gate using the Glasshouse kit. The gate only opens when I talk to it after watering the moonflower. Give me a clue when the flower blooms. Test that the old solution fails and the new one wins. Let me play.
-
-In a host with model context updates, choose **Select object**, click the gate, then ask the agent to rewrite its clue. Selection has no puzzle effect. Ask to play the earlier revision to compare the two. Ask for a website ZIP to export. Extract the ZIP to a static web host with the included index.html at the site root.
-
-For an MCP-only installation, the tool descriptions work without a skill. The [authoring skill](../skills/wayfarer/SKILL.md) also contains a tested example. Text-only clients can ask for a standalone browser preview. A preview without a tool bridge runs in memory and cannot save progress back to the server.
 
 ## Server options
 

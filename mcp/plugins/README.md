@@ -4,7 +4,7 @@ These packages are for private installation. The portable package uses Agent Plu
 
 ## Install from a terminal
 
-Use Node.js 24. Run only the command for the app you want.
+Use Node.js 24 and close your desktop app. Run only the command for the app you want.
 
 ```sh
 npx wayfarer-mcp install claude-desktop
@@ -14,7 +14,7 @@ npx wayfarer-mcp install antigravity
 npx wayfarer-mcp install codex
 ```
 
-From a checkout, run `npm ci` and `npm run build:plugins` first. Substitute `npm run mcp --` for `npx wayfarer-mcp`. Close desktop apps before changing settings. Restart afterwards and try the [example prompt](../README.md#try-it).
+Restart the app and follow the [first-game tutorial](../../docs/chat.md). See [app compatibility, upgrades and troubleshooting](../../docs/hosts.md) for playback and checkpoint support.
 
 | Target | What the installer does |
 | --- | --- |
@@ -45,6 +45,8 @@ npm run build:plugins
 node mcp/plugins/check.mjs
 node --test mcp/plugins/install.test.mjs
 ```
+
+To run the installer from this build, substitute `npm run mcp --` for `npx wayfarer-mcp` in the terminal commands above.
 
 The local build puts two unzipped marketplaces and two plugin ZIPs under `build/plugins/local/`. The ZIPs contain the plugin itself, including the stdio server, its dependencies, licenses, player, templates, and static export files. The check extracts each to an isolated directory, connects over stdio, and creates a game. End users need Node 24 on their PATH, with no package installation inside the plugin. Local projects are stored in the user's Wayfarer data directory.
 

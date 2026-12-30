@@ -20,6 +20,8 @@ Start a new chat and try this prompt.
 
 > Make a greenhouse adventure where watering a moonflower opens a hidden gate. Test the solution and let me play.
 
+If the game card does not appear, ask for a standalone browser preview. Follow the [five-minute tutorial](https://github.com/danielgerlag/adventure-platform/blob/main/docs/chat.md) to change the puzzle and export a website. See the [prompt cookbook](https://github.com/danielgerlag/adventure-platform/blob/main/docs/prompts.md) and [app compatibility and troubleshooting](https://github.com/danielgerlag/adventure-platform/blob/main/docs/hosts.md).
+
 Add `--dry-run` to preview changes. Use `npx wayfarer-mcp uninstall <app>` to remove a registration and keep your games. Remove any cached ChatGPT plugin in the app too.
 
 ## Run the server
