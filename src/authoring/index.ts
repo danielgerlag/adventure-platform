@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { gameSchema, loadGame, type Game, type Scene } from '../engine/model.js';
+import { gameSchema, loadGame, type Game, type Scene, type SceneObject } from '../engine/model.js';
 import { id, checkSize } from './limits.js';
 
 export { runWalkthrough, walkthroughSchema } from './walkthrough.js';
@@ -40,7 +40,11 @@ const operation = z.discriminatedUnion('op', [
   }).describe('Use a named slot from the matching scene kit. Override its sprite with an asset path if desired.'),
   z.strictObject({
     op: z.literal('update_room'), scene: id,
-    changes: scene.omit({ objects: true, rules: true, lights: true }).partial(),
+    changes: scene.omit({ objects: true, rules: true }).partial().extend({
+      foreground: scene.shape.foreground.unwrap().nullish().describe('Use null to remove the foreground layer.'),
+      // Unwrap the game default so omitting lights preserves the room’s existing lights.
+      lights: scene.shape.lights.unwrap().optional().describe('Replace the lights. Use [] to clear them.'),
+    }),
   }),
   z.strictObject({
     op: z.literal('remove'), id,
@@ -114,10 +118,32 @@ function edit(game: Game, change: z.infer<typeof operation>, kits: Record<string
       };
       break;
     }
-    case 'update_room': Object.assign(getScene(change.scene), change.changes); break;
+    case 'update_room': {
+      const destination = getScene(change.scene);
+      const { foreground, ...patch } = change.changes;
+      Object.assign(destination, patch);
+      if (foreground === null) delete destination.foreground;
+      else if (foreground !== undefined) destination.foreground = foreground;
+      break;
+    }
     case 'remove': remove(game[change.collection], change.id); break;
     case 'remove_object': remove(getScene(change.scene).objects, change.id); break;
     case 'remove_rule': remove(getScene(change.scene).rules, change.id); break;
+  }
+}
+
+// The later button intercepts every pointer click on the earlier one. Check only
+// new, permanent duplicates, after the batch has finished replacing objects.
+function checkHotspots(sceneId: string, room: Scene, before?: Scene): void {
+  const fixedBounds = (object?: SceneObject) => object && !object.visibleWhen?.length ? object.bounds.join(',') : undefined;
+  const occupied = new Map<string, string>();
+  for (const [id, object] of Object.entries(room.objects)) {
+    const bounds = fixedBounds(object);
+    if (!bounds) continue;
+    const other = occupied.get(bounds);
+    if (other && (fixedBounds(before?.objects[other]) !== bounds || fixedBounds(before?.objects[id]) !== bounds))
+      throw new Error(`Scene ${sceneId}: ${other} and ${id} cover the same hotspot. Reuse the existing ID, choose a different slot or set visibleWhen.`);
+    occupied.set(bounds, id);
   }
 }
 
@@ -138,6 +164,7 @@ export function applyEdits(game: Game, operations: unknown, kits: Record<string,
     if (scene.walkable.length > 32) throw new Error(`Scene ${key} exceeds 32 walkable vertices`);
     if (scene.rules.length > 256) throw new Error(`Scene ${key} exceeds 256 rules`);
     if (Object.keys(scene.objects).length > 100) throw new Error(`Scene ${key} exceeds 100 objects`);
+    checkHotspots(key, scene, game.scenes[key]);
   }
   return loadGame(draft);
 }

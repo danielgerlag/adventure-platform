@@ -88,6 +88,61 @@ describe('structured authoring', () => {
     ]).passed).toBe(true);
   });
 
+  it('can remove old foreground artwork and dependent lights without mutating the source room', () => {
+    const dock = demo.scenes.dock!;
+    const changed = applyEdits(demo, [
+      { op: 'update_room', scene: 'dock', changes: { foreground: null, lights: [] } },
+    ]);
+    expect(changed.scenes.dock?.foreground).toBeUndefined();
+    expect(changed.scenes.dock?.lights).toEqual([]);
+    expect(dock.foreground).toBe('art/dock-front.svg');
+    expect(dock.lights).toHaveLength(2);
+  });
+
+  it('preserves unspecified room layers and checks light conditions against the final state', () => {
+    const renamed = applyEdits(demo, [{ op: 'update_room', scene: 'dock', changes: { name: 'Terminal' } }]);
+    expect(renamed.scenes.dock?.lights).toEqual(demo.scenes.dock?.lights);
+    expect(renamed.scenes.dock?.foreground).toBe(demo.scenes.dock?.foreground);
+    const light = { x: 3, y: 10, width: 4, height: 4, color: '#ff0099', period: 500,
+      when: [{ kind: 'state', key: 'flash', equals: true }] };
+    const edit = { op: 'update_room', scene: 'garden', changes: { lights: [light] } };
+    expect(() => applyEdits(example, [edit])).toThrow(/condition state.*flash/);
+    const lit = applyEdits(example, [edit, { op: 'put_state', key: 'flash', initial: false, values: [false, true] }]);
+    expect(lit.scenes.garden?.lights).toEqual([light]);
+  });
+
+  it('rejects placing a second always-visible hotspot over the same kit slot', () => {
+    const cover = { op: 'place_object', scene: 'garden', kit: 'garden', slot: 'gate',
+      id: 'door', name: 'New door', look: 'gate' };
+    expect(() => applyEdits(example, [cover], kits)).toThrow(/garden.*gate.*door/);
+    const renamed = applyEdits(example, [{ ...cover, id: 'gate' }], kits);
+    expect(renamed.scenes.garden?.objects.gate?.name).toBe('New door');
+  });
+
+  it('does not block unrelated edits to earlier games with coincident hotspots', () => {
+    const legacy = structuredClone(example);
+    const garden = legacy.scenes.garden!;
+    garden.objects.door = structuredClone(garden.objects.gate!);
+    const renamed = applyEdits(legacy, [{ op: 'set_metadata', title: 'The old house' }]);
+    expect(renamed.title).toBe('The old house');
+  });
+
+  it('allows a slot to change hands or use mutually exclusive visibility conditions', () => {
+    const place = { op: 'place_object', scene: 'garden', kit: 'garden', slot: 'gate',
+      name: 'New door', look: 'gate' };
+    const swap = applyEdits(example, [
+      { ...place, id: 'gate', visibleWhen: [{ kind: 'state', key: 'bloomed', equals: false }] },
+      { ...place, id: 'door', visibleWhen: [{ kind: 'state', key: 'bloomed', equals: true }] },
+    ], kits);
+    expect(swap.scenes.garden?.objects.door).toBeDefined();
+    const replacement = applyEdits(example, [
+      { ...place, id: 'door' }, { op: 'remove_object', scene: 'garden', id: 'gate' },
+      { op: 'remove_rule', scene: 'garden', id: 'gate-closed' },
+      { op: 'remove_rule', scene: 'garden', id: 'leave-garden' },
+    ], kits);
+    expect(replacement.scenes.garden?.objects.gate).toBeUndefined();
+  });
+
   it('bounds the batch and rejects misspelled edits, unsafe IDs and unknown kits', () => {
     const edit = { op: 'set_text', key: 'gate', value: 'Open' };
     expect(() => applyEdits(example, [])).toThrow();
