@@ -2,15 +2,50 @@
 
 These packages are for private installation. The portable package uses Agent Plugins 1.0.0 for ChatGPT desktop and Antigravity. The Claude Code package uses a separate plugin manifest. Both include the same Wayfarer skill.
 
+## Install from a terminal
+
+Use Node.js 24. If you have the Wayfarer MCP tarball, install it from its download directory. Run only the command for the app you want.
+
+```sh
+npm install --global ./wayfarer-mcp-0.1.0.tgz
+
+wayfarer-mcp install claude-desktop
+wayfarer-mcp install claude-code
+wayfarer-mcp install chatgpt
+wayfarer-mcp install antigravity
+wayfarer-mcp install codex
+```
+
+From a checkout, run `npm ci` and `npm run build:plugins` first. Substitute `npm run mcp --` for `wayfarer-mcp`. Close desktop apps before changing settings. Restart afterwards and try the [example prompt](../README.md#try-it).
+
+| Target | What the installer does |
+| --- | --- |
+| `claude-desktop` or `claude` | Adds an MCP server using the current Node executable and a persistent server copy. Uses the standard Claude settings path on macOS or Windows, or the XDG config directory on Linux. Pass `--config /path/to/claude_desktop_config.json` for another location. |
+| `claude-code` | Registers the local Wayfarer marketplace and installs the plugin using the `claude` CLI. |
+| `chatgpt` | Adds the plugin to the personal marketplace at `~/.agents/plugins/marketplace.json`. Restart ChatGPT desktop, open Plugins, choose the personal marketplace and install Wayfarer. |
+| `antigravity` | Copies the plugin to the user-wide `~/.gemini/config/plugins/wayfarer` directory for Antigravity App and CLI. |
+| `codex` | Registers the marketplace and installs the plugin through the `codex` CLI. |
+
+Claude Code and Codex require recent CLIs with plugin marketplace support on PATH. The local installer runs on the computer that hosts the app. Web-only clients require a hosted connection. The CLI never publishes to a marketplace or signs into an account.
+
+### Preview and remove
+
+```sh
+wayfarer-mcp install claude-code --dry-run
+wayfarer-mcp uninstall claude-code
+```
+
+The installer keeps its local sources in `~/.wayfarer/install/<app>` or the Antigravity plugin directory. It backs up changed JSON settings alongside the original with a unique `.bak` suffix. Keep backups private. It refuses to replace unrelated registrations or locally modified files. Rerun a command after an interrupted native install. Use the same `--config` path on removal. If you installed Wayfarer from ChatGPT Plugins, also uninstall the cached copy in the app. Remove integrations before removing the global CLI. Saved projects and exports are retained.
+
 ## Build and verify
 
 Run from the repository root with Node 24 and npm.
 
 ```sh
 npm ci
-npm run build:mcp
-node mcp/plugins/build.mjs
+npm run build:plugins
 node mcp/plugins/check.mjs
+node --test mcp/plugins/install.test.mjs
 ```
 
 The local build puts two unzipped marketplaces and two plugin ZIPs under `build/plugins/local/`. The ZIPs contain the plugin itself, including the stdio server, its dependencies, licenses, player, templates, and static export files. The check extracts each to an isolated directory, connects over stdio, and creates a game. End users need Node 24 on their PATH, with no package installation inside the plugin. Local projects are stored in the user's Wayfarer data directory.
@@ -24,7 +59,7 @@ node mcp/plugins/check.mjs https://games.example.org/mcp
 
 The output in `build/plugins/remote/` contains the skill and remote connection configuration. No server executable or OAuth secrets are included. The remote check verifies archive contents and URL wiring. Sign in through the host to test the deployed service. Use **remote** instead of **local** in the installation paths below. Install only one Wayfarer configuration per host.
 
-## Install
+## Manual installation
 
 ### Claude Code
 
