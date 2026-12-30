@@ -1,0 +1,65 @@
+/* Each mounted adventure owns its palette. Classic uses the original player CSS. */
+[data-wayfarer-style="deluxe"] {
+  --accent: #ffd38a; --panel: #18223d; --border: #526599;
+  --trim: #38496d; --edge: #ffe5a4; --key: #9caccb; --corner: 3px;
+  --grade: saturate(1.32) contrast(1.08);
+}
+[data-wayfarer-style="storybook"] {
+  --accent: #ffda9a; --panel: #352c32; --border: #835f47;
+  --trim: #493639; --edge: #ebc58e; --key: #e9cda0; --corner: 14px;
+  --display-font: Georgia, serif;
+  --grade: sepia(.29) saturate(1.24) brightness(1.09);
+}
+[data-wayfarer-style="comic"] {
+  --accent: #ffdf35; --panel: #18172c; --border: #846e90;
+  --trim: #383053; --edge: #ffdf35; --key: #faf1d4; --corner: 0px;
+  --grade: contrast(1.22) saturate(1.6);
+}
+[data-wayfarer-style="dark"] {
+  --accent: #ffaba2; --panel: #17151d; --border: #594757;
+  --trim: #2c2332; --edge: #c67d82; --key: #c3afbd; --corner: 2px;
+  --display-font: Georgia, serif;
+  --grade: grayscale(.54) brightness(.93) contrast(1.08);
+}
+[data-wayfarer-style="modern"] {
+  --accent: #85f2d5; --panel: #10252c; --border: #345b67;
+  --trim: #163844; --edge: #6cbcac; --key: #afdbda; --corner: 24px;
+  --grade: saturate(1.16) brightness(1.07);
+}
+
+[data-wayfarer-style] .stage canvas { filter: var(--grade); }
+[data-wayfarer-style] img { filter: var(--wayfarer-icon-filter); }
+[data-wayfarer-style] :is(.game-panel, .mission-card, .dialogue) {
+  background: var(--panel); border-color: var(--border); border-radius: var(--corner);
+}
+[data-wayfarer-style] :is(.scene-bar, .game-status-line, .classic-toolbar, .classic-titlebar) {
+  background: var(--trim); border-color: var(--edge);
+}
+[data-wayfarer-style] .stage-overlay { background: linear-gradient(#080c17a6, var(--panel)); overflow-y: auto; align-items: safe center; }
+[data-wayfarer-style] :is(.primary-button, .actions-toggle) {
+  border-radius: var(--corner); background: var(--accent); color: #131726; border-color: transparent;
+}
+[data-wayfarer-style] :is(.primary-button, .actions-toggle):hover { background: white; }
+[data-wayfarer-style] :is(.toolbar-wordmark, .classic-toolbar-caption, .control-hint, .scene-deck, .scene-status, .narration p) { color: #e5eaef; }
+[data-wayfarer-style] :is(.active-action, .narration .eyebrow, .stage-overlay .eyebrow, .dialogue-choice:hover, .cutscene-title) { color: var(--accent); }
+[data-wayfarer-style] .sci-button { background: var(--key); border: 2px solid transparent; box-shadow: none; border-radius: var(--corner); }
+[data-wayfarer-style] .sci-button:hover:not(:disabled) { background: #fff; }
+[data-wayfarer-style] .sci-button[aria-pressed="true"] { border-color: #131726; box-shadow: inset 0 0 0 2px var(--accent); background: var(--edge); }
+[data-wayfarer-style] .sci-button:focus-visible { outline-color: #12141a; }
+
+:is([data-wayfarer-style="storybook"], [data-wayfarer-style="modern"]) :is(canvas, img) { image-rendering: auto; }
+[data-wayfarer-style="storybook"] :is(.narration p, .dialogue-prompt) { font-family: Georgia, serif; font-size: 14px; }
+[data-wayfarer-style="storybook"] .game-panel { box-shadow: 0 0 0 2px #3c2b26, 0 0 0 3px #d2a25c; }
+[data-wayfarer-style="comic"] :is(.stage-overlay h2, .mission-card h2) {
+  text-transform: uppercase; font-weight: 700; transform: skew(-6deg); text-shadow: 2px 3px #a62756;
+}
+[data-wayfarer-style="comic"] .game-panel { box-shadow: 4px 4px var(--accent); }
+[data-wayfarer-style="dark"] .stage-overlay h2 { letter-spacing: .04em; }
+[data-wayfarer-style="modern"] .primary-button { box-shadow: 0 0 24px #85f2d542; }
+
+/* Print dots and edge shading stay behind all controls and captions. */
+[data-wayfarer-style="comic"] .hotspots::before, [data-wayfarer-style="dark"] .hotspots::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+}
+[data-wayfarer-style="comic"] .hotspots::before { background: radial-gradient(#15112733 .7px, transparent 1px) 0 0 / 4px 4px; }
+[data-wayfarer-style="dark"] .hotspots::before { background: radial-gradient(ellipse, transparent 48%, #08061982); }

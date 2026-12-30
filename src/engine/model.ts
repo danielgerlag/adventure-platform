@@ -95,7 +95,9 @@ const sceneSchema = z.object({
 }).strict();
 export type Scene = z.infer<typeof sceneSchema>;
 export type SceneObject = z.infer<typeof objectSchema>;
+export const styleSchema = z.enum(['classic', 'deluxe', 'storybook', 'comic', 'dark', 'modern']);
 export const gameSchema = z.object({
+  style: styleSchema.optional(),
   formatVersion: z.literal(1),
   id,
   version: z.number().int().positive(),
