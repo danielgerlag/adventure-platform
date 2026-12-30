@@ -13,7 +13,8 @@ for (const host of ['portable', 'claude']) {
   const portable = host === 'portable';
   const archive = unzipSync(await readFile(`build/plugins/${mode}/wayfarer-${host}.zip`));
   const json = file => JSON.parse(strFromU8(archive[file]));
-  assert.equal(json(portable ? 'plugin.json' : '.claude-plugin/plugin.json').name, 'wayfarer');
+  const manifest = json(portable ? 'plugin.json' : '.claude-plugin/plugin.json');
+  assert.equal(manifest.name, 'wayfarer');
   assert.ok(archive['skills/wayfarer/SKILL.md']);
   const { wayfarer } = json(portable ? 'mcp.json' : '.mcp.json').mcpServers;
   if (mode === 'remote') {
@@ -42,6 +43,7 @@ for (const host of ['portable', 'claude']) {
       command: process.execPath, args: [wayfarer.args[0].replace(root, dir)], cwd: dir,
       env: { WAYFARER_HOME: join(dir, 'data') },
     }));
+    assert.equal(client.getServerVersion()?.version, manifest.version);
     const result = await client.callTool({ name: 'create_adventure', arguments: { title: 'Smoke test', templateId: 'glasshouse' } });
     assert.ok(result.structuredContent?.projectId);
     assert.equal(result.structuredContent?.revision, 1);
