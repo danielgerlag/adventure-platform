@@ -7,7 +7,6 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
 import { parse } from 'yaml';
 import { extname } from 'node:path';
-import { version } from '../../package.json';
 import { loadGame } from '../../src/index';
 
 test('author, test, play, select, resume and export through MCP Apps', async ({ page }, info) => {
@@ -73,7 +72,7 @@ test('author, test, play, select, resume and export through MCP Apps', async ({ 
       await host.present!(result);
       return appVersion;
     }, { html: resource.text, result: card });
-    expect(appVersion).toBe(version);
+    expect(appVersion).toBe(client.getServerVersion()?.version);
     const frame = page.frameLocator('iframe');
     const click = (name: string) => frame.getByRole('button', { name, exact: true }).click();
     await click('Begin adventure');
